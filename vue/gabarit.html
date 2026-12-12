@@ -320,10 +320,30 @@ header{
 const D = /*__DONNEES__*/null;
 const {P, F, S} = D; const L = D.L || {};
 // Couleurs des quartiers (config.json) : variables CSS --<clé>, en mode clair et sombre
+/* ---------------- sécurité : les données (GEDCOM, JSON) peuvent venir de tiers ---------------- */
+// Échappe tout texte inséré dans du HTML (contenu ou attribut).
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// URL acceptée seulement si http:, https: ou chemin relatif (jamais javascript:, data:, vbscript:…) ; sinon null.
+function safeUrl(u){
+  if(typeof u !== "string") return null;
+  const s = u.trim(); if(!s) return null;
+  const t = s.replace(/[\u0000-\u0020\u007f-\u009f]/g, "");   // les navigateurs ignorent ces caractères dans le schéma
+  const m = /^([a-z][a-z0-9+.\-]*):/i.exec(t);
+  if(m) return /^https?$/i.test(m[1]) ? s : null;
+  return s;
+}
+// Lien externe si l'URL est sûre, sinon le texte seul (déjà échappé par l'appelant).
+const lienSur = (u, html, attrs = ' target="_blank" rel="noopener"') => { const s = safeUrl(u); return s ? `<a href="${esc(s)}"${attrs}>${html}</a>` : html; };
+// Couleur CSS acceptée : #rgb à #rrggbbaa ou nom de couleur simple ; sinon gris.
+const COULEURS_NOMMEES = new Set(["black","white","gray","grey","silver","red","maroon","orange","gold","yellow","olive","green","teal","navy","blue","purple","brown","pink","crimson","indigo","tomato","coral","salmon","khaki","tan","sienna","peru","chocolate","firebrick","darkred","darkgreen","darkblue","steelblue","slategray","seagreen","royalblue","orchid","plum","goldenrod","darkorange","cadetblue"]);
+const safeColor = c => (typeof c === "string" && (/^#[0-9a-fA-F]{3,8}$/.test(c) || COULEURS_NOMMEES.has(c.toLowerCase()))) ? c : "#888888";
+// Clé de quartier utilisable comme nom de variable CSS.
+const safeKey = k => typeof k === "string" && /^[a-z][a-z0-9_-]*$/.test(k);
 const CFG = D.config || {};
+CFG.quartiers = (CFG.quartiers || []).filter(x => x && safeKey(x.cle));
 (function(){
-  const q = CFG.quartiers || [], st = document.createElement("style");
-  st.textContent = `:root{${q.map(x => `--${x.cle}:${x.couleur}`).join(";")}}:root[data-theme=dark]{${q.map(x => `--${x.cle}:${x.couleur_sombre || x.couleur}`).join(";")}}`;
+  const q = CFG.quartiers, st = document.createElement("style");
+  st.textContent = `:root{${q.map(x => `--${x.cle}:${safeColor(x.couleur)}`).join(";")}}:root[data-theme=dark]{${q.map(x => `--${x.cle}:${safeColor(x.couleur_sombre || x.couleur)}`).join(";")}}`;
   document.head.appendChild(st);
 })();
 // Pistes Geneanet non confirmées : masquables (bouton « Pistes »)
@@ -350,7 +370,6 @@ const NOM_LIG = {...Object.fromEntries(Object.entries(LIGNEES).map(([k, l]) => [
 const coul = id => `var(--${P[id]?.lig || "autre"})`;
 
 const CW = 230, CH = 72, GX = 70, GY = 16, MAXD = 9;
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------------- utilitaires ---------------- */
 function nomComplet(id){ const p = P[id]; return p ? `${p.given} ${p.surname}`.trim() : "?" }
@@ -700,7 +719,7 @@ function dessiner(){
     if(n.fantome){
       el.className = "carte fantome";
       if(n.texte){ el.classList.add("texte"); el.title = n.fantome; el.innerHTML = `<div class="pl">${esc(n.fantome)}</div>`; }
-      else el.innerHTML = `<div class="nm">${n.fantome}</div><div class="pl">à rechercher</div>`;
+      else el.innerHTML = `<div class="nm">${esc(n.fantome)}</div><div class="pl">à rechercher</div>`;
       el.onclick = null; return;
     }
     const p = P[n.id], nd = nbDocs(n.id), cp = completude(n.id), ac = ageCourt(n.id);
@@ -904,7 +923,7 @@ const fiche = document.getElementById("fiche");
 function lienPers(id, extra = ""){
   if(!id || !P[id]) return "";
   const pi = P[id].piste ? ` <em style="font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--encre2);font-style:normal;opacity:.8">piste</em>` : "";
-  return `<div class="pers" data-p="${id}" style="--c:${coul(id)}${P[id].piste ? ";opacity:.75" : ""}"><i></i><span>${esc(nomComplet(id))}${pi}</span>${extra}<small>${esc(vie(id))}</small></div>`;
+  return `<div class="pers" data-p="${esc(id)}" style="--c:${coul(id)}${P[id].piste ? ";opacity:.75" : ""}"><i></i><span>${esc(nomComplet(id))}${pi}</span>${extra}<small>${esc(vie(id))}</small></div>`;
 }
 function fait(k, e, sup = ""){
   if(!e) return "";
@@ -1061,10 +1080,10 @@ function ouvrir(id, recentrage){
   const contemporaine = x => { const a = anImg(x); if(a == null || debVie == null) return true; return a >= debVie && a <= (finVie ?? anNow); };
   const lieuxHtml = [...lieux].map(([nom, quoi]) => {
     const l = L[nom], c = l?.coord;
-    const im = (l?.images || []).filter(contemporaine).map(x => { imgsLieux.push({file:x.src, titl:`${nom} — ${x.legende} (${x.epoque}). ${x.credit}`}); return `<img loading="lazy" src="${esc(x.src)}" alt="${esc(x.legende)}" title="${esc(x.legende)} — ${esc(x.epoque)}" data-l="${imgsLieux.length-1}">` }).join("");
-    const carte = c ? `<a href="https://cartes.gouv.fr/explorer-les-cartes?c=${c[0]},${c[1]}&l=GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40$GEOPORTAIL:OGC:WMTS(1;1;1;0)&permalink=yes&z=15" target="_blank" rel="noopener">Carte d'état-major (1820-1866)</a>` : "";
+    const im = (l?.images || []).filter(contemporaine).filter(x => safeUrl(x.src)).map(x => { imgsLieux.push({file:x.src, titl:`${nom} — ${x.legende} (${x.epoque}). ${x.credit}`}); return `<img loading="lazy" src="${esc(x.src)}" alt="${esc(x.legende)}" title="${esc(x.legende)} — ${esc(x.epoque)}" data-l="${imgsLieux.length-1}">` }).join("");
+    const carte = c && isFinite(c[0]) && isFinite(c[1]) ? `<a href="https://cartes.gouv.fr/explorer-les-cartes?c=${+c[0]},${+c[1]}&l=GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40$GEOPORTAIL:OGC:WMTS(1;1;1;0)&permalink=yes&z=15" target="_blank" rel="noopener">Carte d'état-major (1820-1866)</a>` : "";
     const ra = CFG.recherche_archives;  // lien de recherche aux archives (config.json), {lieu} remplacé par la commune
-    const ad = ra && ra.url ? `<a href="${esc(ra.url.replace("{lieu}", encodeURIComponent(nom)))}" target="_blank" rel="noopener">${esc(ra.libelle || "Archives")}</a>` : "";
+    const ad = ra && typeof ra.url === "string" ? lienSur(ra.url.replace("{lieu}", encodeURIComponent(nom)), esc(ra.libelle || "Archives")) : "";
     const cp = `<a href="https://www.geneanet.org/cartes-postales/search?q=${encodeURIComponent(nom)}" target="_blank" rel="noopener">Cartes postales anciennes (Geneanet)</a>`;
     return `<div class="lieu"><div class="t">${esc(nom)}<small>${esc(quoi.join(" · "))}</small></div>
       ${l?.texte ? `<p>${esc(l.texte)}</p>` : ""}${im ? `<div class="vignettes">${im}</div>` : ""}
@@ -1078,11 +1097,13 @@ function ouvrir(id, recentrage){
   const srcs = sourcesDe(id);
   const docsTous = [], dejaVus = new Set();
   const actes = actesDe(id);
-  const imActes = actes.map(o => { dejaVus.add(o.file); docsTous.push(o); return `<img loading="lazy" src="${esc(o.file)}" alt="${esc(o.titl)}" title="${esc(o.titl)}" data-i="${docsTous.length-1}">` }).join("");
+  // image d'acte : seulement si le chemin est sûr, sinon son titre en texte
+  const vignette = o => { if(!safeUrl(o.file)) return `<span class="p">${esc(o.titl || o.file)}</span>`; docsTous.push(o); return `<img loading="lazy" src="${esc(o.file)}" alt="${esc(o.titl)}" title="${esc(o.titl)}" data-i="${docsTous.length-1}">` };
+  const imActes = actes.map(o => { dejaVus.add(o.file); return vignette(o) }).join("");
   const actesHtml = imActes ? `<div class="source"><div class="t">Actes</div><div class="vignettes">${imActes}</div></div>` : "";
   const srcHtml = actesHtml + srcs.map(s => {
     const so = S[s.s];
-    const im = so.objs.filter(o => !dejaVus.has(o.file)).map(o => { docsTous.push(o); return `<img loading="lazy" src="${esc(o.file)}" alt="${esc(o.titl)}" title="${esc(o.titl)}" data-i="${docsTous.length-1}">` }).join("");
+    const im = so.objs.filter(o => !dejaVus.has(o.file)).map(vignette).join("");
     return `<div class="source"><div class="t">${esc(so.titl)}</div>
       <div class="p">${[...s.ctx].map(esc).join(", ")}${s.pages.size ? " · " + [...s.pages].map(esc).join(", ") : ""}</div>
       ${so.publ ? `<div class="p">${esc(so.publ)}</div>` : ""}
@@ -1101,10 +1122,10 @@ function ouvrir(id, recentrage){
       ${pi.note ? `<br>${esc(pi.note)}` : ""}<div style="margin-top:6px"><small>${role}</small>${de}</div></div>`;
   } else if(p.cousin){
     const co = p.cousin;
-    const liens = (co.src || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc((co.arbres || [])[i] || u.split("/")[3].split("?")[0])}</a>`).join(", ");
+    const liens = (co.src || []).map((u, i) => lienSur(u, esc((co.arbres || [])[i] || String(u).split("/")[3]?.split("?")[0] || u))).join(", ");
     gnHtml = co.vivant
-      ? `<div class="alerte-piste"><b>Personne vivante</b> : relevée sur Geneanet dans la descendance du Sosa ${co.sosa}. Prénom, dates et lieux sont masqués.</div>`
-      : `<div class="alerte-piste"><b>Cousin relevé sur Geneanet, non vérifié</b>${liens ? `, d'après ${liens}` : ""}. Descendance du Sosa ${co.sosa}${co.conjoint ? " (conjoint)" : ""}. Aucun acte original n'a encore été lu : une fois vérifié, il entre dans l'arbre avec une carte pleine.
+      ? `<div class="alerte-piste"><b>Personne vivante</b> : relevée sur Geneanet dans la descendance du Sosa ${esc(co.sosa)}. Prénom, dates et lieux sont masqués.</div>`
+      : `<div class="alerte-piste"><b>Cousin relevé sur Geneanet, non vérifié</b>${liens ? `, d'après ${liens}` : ""}. Descendance du Sosa ${esc(co.sosa)}${co.conjoint ? " (conjoint)" : ""}. Aucun acte original n'a encore été lu : une fois vérifié, il entre dans l'arbre avec une carte pleine.
         <div style="margin-top:6px"><a href="cousins.html">Liste de tous les cousins</a></div></div>`;
   } else if(p.gn){
     gnHtml = `<div class="gn ok" title="${esc(p.gn.quoi)}"><i>✓</i> Testée sur Geneanet le ${esc(p.gn.date)}</div>
@@ -1113,7 +1134,7 @@ function ouvrir(id, recentrage){
     gnHtml = `<div class="gn"><i>○</i> Pas encore cherchée sur Geneanet · <a href="${rech}" target="_blank" rel="noopener">chercher</a></div>`;
   }
   if(p.cous && p.cous.arbres.length){
-    const L = p.cous.arbres.map(x => `<a href="${esc(x.u || ("https://gw.geneanet.org/" + x.a))}" target="_blank" rel="noopener" title="${esc(x.m || "")}">${esc(x.a)}</a>`);
+    const L = p.cous.arbres.map(x => lienSur(x.u || (/^[a-z0-9_.-]+$/i.test(x.a || "") ? "https://gw.geneanet.org/" + x.a : ""), esc(x.a), ` target="_blank" rel="noopener" title="${esc(x.m || "")}"`));
     gnHtml += `<details class="gn-cous" style="font-size:12px;margin-top:6px"><summary class="gn ok" style="cursor:pointer;list-style:none"><i>⇄</i> Même personne dans ${L.length} arbre${L.length > 1 ? "s" : ""} Geneanet (cousinages validés${p.cous.date ? " le " + esc(p.cous.date) : ""})</summary>
       <div class="vie" style="margin-top:4px;line-height:1.6">${L.join(" · ")}<br><small>À confirmer sur la page « Trouver des cousins ». Ce sont des correspondances d'arbres, pas des preuves.</small></div></details>`;
   }
@@ -1160,7 +1181,7 @@ const visio = document.getElementById("visio"), vImg = visio.querySelector("img"
 let vListe = [], vI = 0;
 function visionner(liste, i){ vListe = liste; vI = i; montrer(); visio.classList.add("ouverte") }
 function montrer(){
-  const o = vListe[vI]; vImg.classList.remove("zoom"); vImg.src = o.file;
+  const o = vListe[vI]; vImg.classList.remove("zoom"); vImg.src = safeUrl(o.file) || "";
   vLeg.textContent = `${o.titl}  —  ${vI+1} / ${vListe.length}`;
   visio.querySelector(".g").style.display = visio.querySelector(".d").style.display = vListe.length > 1 ? "" : "none";
 }
@@ -1182,7 +1203,7 @@ q.addEventListener("input", () => {
   trouves = index.filter(x => mots.every(w => x.t.includes(w))).slice(0, 40)
     .sort((a,b) => P[a.id].surname.localeCompare(P[b.id].surname) || P[a.id].given.localeCompare(P[b.id].given));
   actif = 0;
-  res.innerHTML = trouves.length ? trouves.map((x, i) => `<div data-p="${x.id}" class="${i===0?"actif":""}"><i style="background:${coul(x.id)}"></i>${esc(P[x.id].given)} <b>${esc(P[x.id].surname)}</b><small>${esc(vie(x.id))}</small></div>`).join("")
+  res.innerHTML = trouves.length ? trouves.map((x, i) => `<div data-p="${esc(x.id)}" class="${i===0?"actif":""}"><i style="background:${coul(x.id)}"></i>${esc(P[x.id].given)} <b>${esc(P[x.id].surname)}</b><small>${esc(vie(x.id))}</small></div>`).join("")
     : `<div style="color:var(--encre2);cursor:default">Personne de ce nom</div>`;
   res.classList.add("ouvert");
   res.querySelectorAll("[data-p]").forEach(el => el.onmousedown = () => choisir(el.dataset.p));
@@ -1214,11 +1235,11 @@ document.addEventListener("keydown", e => {
 /* ---------------- démarrage ---------------- */
 const st = D.stats;
 document.getElementById("stats").innerHTML =
-  `<b>${st.personnes}</b> personnes · <b>${st.generations}</b> générations · depuis <b>${st.plus_ancien}</b> · <b>${st.documents}</b> actes numérisés${st.pistes ? ` · <b>${st.pistes}</b> pistes Geneanet${voirPistes ? "" : " (masquées)"}` : ""}${CFG.lien_recit ? ` · <a href="${esc(CFG.lien_recit.url)}" style="color:var(--or)">${esc(CFG.lien_recit.libelle || "Lire l'histoire de la famille")}</a>` : ""}`;
+  `<b>${st.personnes}</b> personnes · <b>${st.generations}</b> générations · depuis <b>${st.plus_ancien}</b> · <b>${st.documents}</b> actes numérisés${st.pistes ? ` · <b>${st.pistes}</b> pistes Geneanet${voirPistes ? "" : " (masquées)"}` : ""}${CFG.lien_recit ? ` · ${lienSur(CFG.lien_recit.url, esc(CFG.lien_recit.libelle || "Lire l'histoire de la famille"), ' style="color:var(--or)"')}` : ""}`;
 document.getElementById("titre").innerHTML = esc(CFG.titre || "Arbre de famille") + (CFG.nom_famille ? ` <em>${esc(CFG.nom_famille)}</em>` : "");
 document.title = [CFG.titre || "Arbre de famille", CFG.nom_famille].filter(Boolean).join(" ");
 document.getElementById("lignees").innerHTML = Object.entries(LIGNEES).map(([k, l]) =>
-  `<div class="chip" data-p="${l.gp}" title="Voir les ancêtres de ${esc(nomComplet(l.gp))}"><i style="background:var(--${k})"></i>${l.nom}</div>`).join("");
+  `<div class="chip" data-p="${esc(l.gp)}" title="Voir les ancêtres de ${esc(nomComplet(l.gp))}"><i style="background:var(--${k})"></i>${esc(l.nom)}</div>`).join("");
 document.querySelectorAll(".chip").forEach(c => c.onclick = () => ouvrir(c.dataset.p, true));
 const dep = location.hash.slice(1);
 if(dep && P[dep]) racine = dep;

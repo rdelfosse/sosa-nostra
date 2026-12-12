@@ -66,13 +66,32 @@ h2{font-family:var(--serif);font-size:20px;margin:6px 0 8px;font-weight:600}
 <script>
 const D = /*__DONNEES__*/null;
 // Couleurs des quartiers (config.json) : variables CSS --<clé>
+/* ---------------- sécurité : les données (GEDCOM, JSON) peuvent venir de tiers ---------------- */
+// Échappe tout texte inséré dans du HTML (contenu ou attribut).
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// URL acceptée seulement si http:, https: ou chemin relatif (jamais javascript:, data:, vbscript:…) ; sinon null.
+function safeUrl(u){
+  if(typeof u !== "string") return null;
+  const s = u.trim(); if(!s) return null;
+  const t = s.replace(/[\u0000-\u0020\u007f-\u009f]/g, "");   // les navigateurs ignorent ces caractères dans le schéma
+  const m = /^([a-z][a-z0-9+.\-]*):/i.exec(t);
+  if(m) return /^https?$/i.test(m[1]) ? s : null;
+  return s;
+}
+// Lien externe si l'URL est sûre, sinon le texte seul (déjà échappé par l'appelant).
+const lienSur = (u, html, attrs = ' target="_blank" rel="noopener"') => { const s = safeUrl(u); return s ? `<a href="${esc(s)}"${attrs}>${html}</a>` : html; };
+// Couleur CSS acceptée : #rgb à #rrggbbaa ou nom de couleur simple ; sinon gris.
+const COULEURS_NOMMEES = new Set(["black","white","gray","grey","silver","red","maroon","orange","gold","yellow","olive","green","teal","navy","blue","purple","brown","pink","crimson","indigo","tomato","coral","salmon","khaki","tan","sienna","peru","chocolate","firebrick","darkred","darkgreen","darkblue","steelblue","slategray","seagreen","royalblue","orchid","plum","goldenrod","darkorange","cadetblue"]);
+const safeColor = c => (typeof c === "string" && (/^#[0-9a-fA-F]{3,8}$/.test(c) || COULEURS_NOMMEES.has(c.toLowerCase()))) ? c : "#888888";
+// Clé de quartier utilisable comme nom de variable CSS.
+const safeKey = k => typeof k === "string" && /^[a-z][a-z0-9_-]*$/.test(k);
 const CFG = D.config || {};
 (function(){
   const st = document.createElement("style");
-  st.textContent = `:root{${(CFG.quartiers || []).map(x => `--${x.cle}:${x.couleur}`).join(";")}}`;
+  st.textContent = `:root{${(CFG.quartiers || []).filter(x => x && safeKey(x.cle)).map(x => `--${x.cle}:${safeColor(x.couleur)}`).join(";")}}`;
   document.head.appendChild(st);
 })();
-const css = n => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim() || "#888";
+const css = n => safeColor(safeKey(n) ? getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim() : "");
 const A = D.A;
 const gmax = Math.max(...A.map(a => a.g));
 // étapes : de la génération la plus ancienne (gmax) à la racine (1)
@@ -99,7 +118,7 @@ const leg = document.getElementById("leg");
 Object.entries(D.noms).forEach(([k, nom]) => {
   if (!A.some(a => a.lig === k)) return;
   const l = document.createElement("label");
-  l.innerHTML = `<input type="checkbox" checked><i style="background:${css(k)}"></i>${nom}`;
+  l.innerHTML = `<input type="checkbox" checked><i style="background:${css(k)}"></i>${esc(nom)}`;
   l.querySelector("input").onchange = e => { e.target.checked ? actifs.add(k) : actifs.delete(k); dessiner(); };
   leg.appendChild(l);
 });
@@ -111,9 +130,9 @@ function annees(gens) {
 const evtxt = {n: "née", m: "mariage", d: "décès"};
 function fmt(a) {
   const e = a.ev, t = [];
-  if (e.n) t.push(`° ${e.n.date || "?"}${e.n.lieu ? " à " + e.n.lieu : ""}`);
-  if (e.m) t.push(`x ${e.m.date || "?"}${e.m.lieu ? " à " + e.m.lieu : ""}`);
-  if (e.d) t.push(`† ${e.d.date || "?"}${e.d.lieu ? " à " + e.d.lieu : ""}`);
+  if (e.n) t.push(`° ${esc(e.n.date || "?")}${e.n.lieu ? " à " + esc(e.n.lieu) : ""}`);
+  if (e.m) t.push(`x ${esc(e.m.date || "?")}${e.m.lieu ? " à " + esc(e.m.lieu) : ""}`);
+  if (e.d) t.push(`† ${esc(e.d.date || "?")}${e.d.lieu ? " à " + esc(e.d.lieu) : ""}`);
   return t.join("<br>");
 }
 
@@ -139,9 +158,9 @@ function dessiner() {
       fillColor: css(lg), fillOpacity: courant.length ? .85 : .35, opacity: courant.length ? 1 : .6
     }).addTo(couche);
     const li = L0.gens.sort((x, y) => (x.an || 0) - (y.an || 0))
-      .map(a => `<li><b style="color:${css(a.lig)}">${a.nom}</b> <small>(gén. ${a.g}, Sosa ${a.sosa})</small><br>${fmt(a)}</li>`).join("");
-    c.bindPopup(`<h3>${nomLieu}</h3><ul>${li}</ul>`, {maxWidth: 340, maxHeight: 320});
-    c.bindTooltip(`${nomLieu} · ${L0.gens.length}`, {direction: "top"});
+      .map(a => `<li><b style="color:${css(a.lig)}">${esc(a.nom)}</b> <small>(gén. ${esc(a.g)}, Sosa ${esc(a.sosa)})</small><br>${fmt(a)}</li>`).join("");
+    c.bindPopup(`<h3>${esc(nomLieu)}</h3><ul>${li}</ul>`, {maxWidth: 340, maxHeight: 320});
+    c.bindTooltip(`${esc(nomLieu)} · ${L0.gens.length}`, {direction: "top"});
   });
   // flèches parents -> enfant pour les enfants de la génération courante et des suivantes déjà affichées
   A.filter(a => a.g >= g + 1 && actifs.has(a.lig) && a.xy).forEach(par => {
@@ -152,7 +171,7 @@ function dessiner() {
     L.polyline([[par.xy[1], par.xy[0]], [enf.xy[1], enf.xy[0]]], {
       color: css(par.lig), weight: recent ? 3 : 1.5, opacity: recent ? .95 : .35,
       className: recent ? "fleche" : ""
-    }).addTo(couche).bindTooltip(`${par.nom} → ${enf.nom}`);
+    }).addTo(couche).bindTooltip(`${esc(par.nom)} → ${esc(enf.nom)}`);
   });
   // panneau
   const r = annees([g]);
@@ -165,7 +184,7 @@ function dessiner() {
     const d = document.createElement("div");
     d.className = "p" + (a.xy ? "" : " sans");
     d.style.setProperty("--c", css(a.lig));
-    d.innerHTML = `<b>${a.nom}</b> <span class="l">· Sosa ${a.sosa}</span><div class="l">${fmt(a) || "lieux inconnus"}</div>`;
+    d.innerHTML = `<b>${esc(a.nom)}</b> <span class="l">· Sosa ${esc(a.sosa)}</span><div class="l">${fmt(a) || "lieux inconnus"}</div>`;
     if (a.xy) d.onclick = () => map.flyTo([a.xy[1], a.xy[0]], 11);
     liste.appendChild(d);
   });

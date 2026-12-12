@@ -125,10 +125,30 @@ svg .axe{stroke:var(--encre2);stroke-width:1}
 <script>
 const D = /*__DONNEES__*/null;
 // Couleurs des quartiers (config.json) : variables CSS --<clé>, en mode clair et sombre
+/* ---------------- sécurité : les données (GEDCOM, JSON) peuvent venir de tiers ---------------- */
+// Échappe tout texte inséré dans du HTML (contenu ou attribut).
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// URL acceptée seulement si http:, https: ou chemin relatif (jamais javascript:, data:, vbscript:…) ; sinon null.
+function safeUrl(u){
+  if(typeof u !== "string") return null;
+  const s = u.trim(); if(!s) return null;
+  const t = s.replace(/[\u0000-\u0020\u007f-\u009f]/g, "");   // les navigateurs ignorent ces caractères dans le schéma
+  const m = /^([a-z][a-z0-9+.\-]*):/i.exec(t);
+  if(m) return /^https?$/i.test(m[1]) ? s : null;
+  return s;
+}
+// Lien externe si l'URL est sûre, sinon le texte seul (déjà échappé par l'appelant).
+const lienSur = (u, html, attrs = ' target="_blank" rel="noopener"') => { const s = safeUrl(u); return s ? `<a href="${esc(s)}"${attrs}>${html}</a>` : html; };
+// Couleur CSS acceptée : #rgb à #rrggbbaa ou nom de couleur simple ; sinon gris.
+const COULEURS_NOMMEES = new Set(["black","white","gray","grey","silver","red","maroon","orange","gold","yellow","olive","green","teal","navy","blue","purple","brown","pink","crimson","indigo","tomato","coral","salmon","khaki","tan","sienna","peru","chocolate","firebrick","darkred","darkgreen","darkblue","steelblue","slategray","seagreen","royalblue","orchid","plum","goldenrod","darkorange","cadetblue"]);
+const safeColor = c => (typeof c === "string" && (/^#[0-9a-fA-F]{3,8}$/.test(c) || COULEURS_NOMMEES.has(c.toLowerCase()))) ? c : "#888888";
+// Clé de quartier utilisable comme nom de variable CSS.
+const safeKey = k => typeof k === "string" && /^[a-z][a-z0-9_-]*$/.test(k);
 const CFG = D.config || {};
+CFG.quartiers = (CFG.quartiers || []).filter(x => x && safeKey(x.cle));
 (function(){
-  const q = CFG.quartiers || [], st = document.createElement("style");
-  st.textContent = `:root{${q.map(x => `--${x.cle}:${x.couleur}`).join(";")}}:root[data-theme=dark]{${q.map(x => `--${x.cle}:${x.couleur_sombre || x.couleur}`).join(";")}}`;
+  const q = CFG.quartiers, st = document.createElement("style");
+  st.textContent = `:root{${q.map(x => `--${x.cle}:${safeColor(x.couleur)}`).join(";")}}:root[data-theme=dark]{${q.map(x => `--${x.cle}:${safeColor(x.couleur_sombre || x.couleur)}`).join(";")}}`;
   document.head.appendChild(st);
 })();
 if((D.stats || {}).cousins) document.getElementById("lienCousins").hidden = false;
@@ -136,12 +156,11 @@ document.title = [CFG.titre_almanach || "Almanach de la famille", CFG.nom_famill
 const P = {}, F = D.F, C = D.coords || {};
 for(const [k, p] of Object.entries(D.P)) if(!p.piste) P[k] = p;
 const R = D.racine;
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt = (x, d = 1) => x == null || isNaN(x) ? "—" : x.toLocaleString("fr-FR", {minimumFractionDigits:d, maximumFractionDigits:d});
 const moy = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 const med = a => { if(!a.length) return null; const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m-1] + b[m]) / 2 };
 const nom = id => P[id] ? `${P[id].given} ${P[id].surname}`.trim() : "?";
-const lien = (id, txt) => `<a class="p" href="arbre.html#${id}" title="Ouvrir dans l'arbre">${esc(txt ?? nom(id))}</a>`;
+const lien = (id, txt) => `<a class="p" href="arbre.html#${esc(id)}" title="Ouvrir dans l'arbre">${esc(txt ?? nom(id))}</a>`;
 const MOISL = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 const MOIS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const MO = {JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
@@ -248,9 +267,9 @@ function barresH(data, {w = 440, lh = 22, max, unite = "", labW = 150} = {}){
   const H = data.length * lh;
   return `<svg viewBox="0 0 ${w} ${H}" width="100%" style="max-width:${w}px">${data.map((d, i) => {
     const bw = (w - labW - 46) * d.v / m, y = i * lh;
-    return `<g ${d.b ? `data-b="${d.b}"` : ""} ${d.id ? `data-id="${d.id}" class="cliquable"` : ""}><text x="${labW - 8}" y="${y + lh/2 + 4}" text-anchor="end" style="fill:var(--encre);font-size:12.5px">${esc(d.lab)}</text>
+    return `<g ${d.b ? `data-b="${d.b}"` : ""} ${d.id ? `data-id="${esc(d.id)}" class="cliquable"` : ""}><text x="${labW - 8}" y="${y + lh/2 + 4}" text-anchor="end" style="fill:var(--encre);font-size:12.5px">${esc(d.lab)}</text>
       <rect x="${labW}" y="${y + 4}" width="${Math.max(1, bw)}" height="${lh - 9}" rx="2" fill="${d.c || "var(--or)"}"/>
-      <text class="val" x="${labW + bw + 6}" y="${y + lh/2 + 4}">${d.t ?? d.v}${unite}</text></g>`}).join("")}</svg>`;
+      <text class="val" x="${labW + bw + 6}" y="${y + lh/2 + 4}">${esc(d.t ?? d.v)}${unite}</text></g>`}).join("")}</svg>`;
 }
 // colonnes : [{lab, v, c, b}]
 function colonnes(data, {w = 440, h = 150, max, valeurs = true, pasLab = 1} = {}){
@@ -340,7 +359,7 @@ function eventail(mode){
       const c = id ? couleur(id, mode) : null;
       const fill = id ? (c || "var(--papier2)") : "transparent";
       const dash = id ? "" : `stroke-dasharray="2 2"`;
-      out += `<path d="${arc(r[g], r[g+1], a0, a1)}" fill="${fill}" stroke="var(--papier)" stroke-width="${g > 7 ? .4 : 1}" ${dash} ${id ? `class="cliquable" data-id="${id}" data-b="${bulleP(id, caseTxt(nd))}"` : `style="stroke:var(--trait)"`}/>`;
+      out += `<path d="${arc(r[g], r[g+1], a0, a1)}" fill="${fill}" stroke="var(--papier)" stroke-width="${g > 7 ? .4 : 1}" ${dash} ${id ? `class="cliquable" data-id="${esc(id)}" data-b="${bulleP(id, caseTxt(nd))}"` : `style="stroke:var(--trait)"`}/>`;
       if(id && g <= 4){
         const am = (a0 + a1) / 2, rm = (r[g] + r[g+1]) / 2, deg = am * 180 / Math.PI;
         const tourne = g <= 2 ? deg + 90 : deg, inv = g <= 2 ? (Math.cos(am) * 0 + (Math.sin(am) > 0 ? 180 : 0)) : (Math.cos(am) < 0 ? 180 : 0);
@@ -349,7 +368,7 @@ function eventail(mode){
       }
     }
   }
-  out += `<circle cx="${cx}" cy="${cy}" r="${r[1]}" fill="var(--carte)" stroke="var(--trait)" data-id="${R}" data-b="${bulleP(R)}" class="cliquable"/>
+  out += `<circle cx="${cx}" cy="${cy}" r="${r[1]}" fill="var(--carte)" stroke="var(--trait)" data-id="${esc(R)}" data-b="${bulleP(R)}" class="cliquable"/>
     <text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font-family:var(--serif);font-size:15px;fill:var(--encre);font-weight:600">${esc(P[R].given.split(" ")[0])}</text>
     <text x="${cx}" y="${cy + 12}" text-anchor="middle" style="font-size:10px;letter-spacing:.8px">${esc(P[R].surname)}</text>`;
   return `<svg viewBox="0 0 ${S} ${S}" width="100%" style="max-width:${S}px">${out}</svg>`;
@@ -360,7 +379,7 @@ function completude(){
   let h = "";
   for(let g = 1; g <= GMAX; g++){
     const L = PARGEN[g] || [], tot = L.length; let n = 0; const pts = [];
-    for(const nd of L){ const id = nd.id; if(id){ n++; if(g <= 8) pts.push(`<a href="arbre.html#${id}" style="background:var(--${P[id].lig || "autre"})" data-b="${bulleP(id, caseTxt(nd))}"></a>`) } else if(g <= 8) pts.push(`<span></span>`) }
+    for(const nd of L){ const id = nd.id; if(id){ n++; if(g <= 8) pts.push(`<a href="arbre.html#${esc(id)}" style="background:var(--${P[id].lig || "autre"})" data-b="${bulleP(id, caseTxt(nd))}"></a>`) } else if(g <= 8) pts.push(`<span></span>`) }
     const pc = 100 * n / tot;
     h += `<div class="gen"><div><b style="font-family:var(--serif);font-size:18px">G${g}</b></div><div class="barre"><i style="width:${Math.max(pc, .5)}%"></i></div><div>${n} / ${tot.toLocaleString("fr-FR")} · <b>${fmt(pc, pc < 10 ? 1 : 0)} %</b></div>${g <= 8 ? `<div class="pts">${pts.join("")}</div>` : ""}</div>`;
   }
@@ -381,7 +400,7 @@ function frise(){
     heads += `<text x="4" y="${y + 9}" style="font-family:var(--serif);font-style:italic;font-size:14px;fill:var(--encre)">G${g}</text>`;
     for(const i of parGen[g]){
       const b = NA[i].an, d = DE[i]?.an; const fin = d || Math.min(b + 40, 2025);
-      rows += `<rect x="${x(b)}" y="${y}" width="${Math.max(2, x(fin) - x(b))}" height="${lh - 2}" rx="2" fill="var(--${P[i].lig || "autre"})" ${d ? "" : `fill-opacity=".28"`} class="cliquable" data-id="${i}" data-b="${bulleP(i, d ? "" : " · décès inconnu")}"/>`;
+      rows += `<rect x="${x(b)}" y="${y}" width="${Math.max(2, x(fin) - x(b))}" height="${lh - 2}" rx="2" fill="var(--${P[i].lig || "autre"})" ${d ? "" : `fill-opacity=".28"`} class="cliquable" data-id="${esc(i)}" data-b="${bulleP(i, d ? "" : " · décès inconnu")}"/>`;
       y += lh;
     }
     y += 10;
@@ -604,12 +623,12 @@ section("enfance", "Grandir",
   () => `<div class="grille g2">
       <div class="bloc"><h3>Enfants morts avant 5 ans, dans les fratries connues</h3>${barresH(Object.entries(mortParSiecle).sort().map(([s, v]) => ({lab:`${s}ᵉ siècle`.replace(/^(\d+)/, x => +x + 1), v:Math.round(100 * v.m / v.n), t:`${Math.round(100 * v.m / v.n)} %  (${v.m}/${v.n})`, c:"var(--c4)"})), {max:60, labW:110})}
         <div class="note">Sur les familles d'au moins trois enfants connus, part des enfants dont on sait qu'ils sont morts avant 5 ans.</div></div>
-      <div class="bloc"><h3>Les enfants partis tôt</h3><div class="nuage" style="font-size:14px">${enfantsMorts.map(i => `<a href="arbre.html#${i}" data-b="${bulleP(i)}" style="font-family:var(--sans);font-weight:400;font-size:13.5px">${esc(P[i].given)} ${esc(P[i].surname)} <span style="color:var(--encre2)">${NA[i].an}</span></a>`).join("")}</div></div>
+      <div class="bloc"><h3>Les enfants partis tôt</h3><div class="nuage" style="font-size:14px">${enfantsMorts.map(i => `<a href="arbre.html#${esc(i)}" data-b="${bulleP(i)}" style="font-family:var(--sans);font-weight:400;font-size:13.5px">${esc(P[i].given)} ${esc(P[i].surname)} <span style="color:var(--encre2)">${NA[i].an}</span></a>`).join("")}</div></div>
     </div>`);
 
 const pH = comptePrenoms("M"), pF = comptePrenoms("F");
 section("prenoms", "Les prénoms",
-  `<b>${pF[0]?.[0]}</b> est de loin le premier prénom des filles (${pF[0]?.[1]} fois), <b>${pH[0]?.[0]}</b> celui des garçons. ${transmN ? `${Math.round(100 * transm / transmN)} % des enfants portent un prénom de leur père ou de leur mère (hors Marie et Joseph).` : ""}`,
+  `<b>${esc(pF[0]?.[0])}</b> est de loin le premier prénom des filles (${esc(pF[0]?.[1])} fois), <b>${esc(pH[0]?.[0])}</b> celui des garçons. ${transmN ? `${Math.round(100 * transm / transmN)} % des enfants portent un prénom de leur père ou de leur mère (hors Marie et Joseph).` : ""}`,
   () => `<div class="grille g2">
       <div class="bloc"><h3>Filles</h3>${barresH(pF.slice(0, 12).map(([n, v]) => ({lab:n, v, c:"var(--femme)"})), {labW:110})}</div>
       <div class="bloc"><h3>Garçons</h3>${barresH(pH.slice(0, 12).map(([n, v]) => ({lab:n, v, c:"var(--homme)"})), {labW:110})}</div>
@@ -622,7 +641,7 @@ section("prenoms", "Les prénoms",
 
 const topMetiers = Object.entries(metiers).sort((a, b) => b[1] - a[1]);
 section("metiers", "Les métiers",
-  `${topMetiers.length} métiers différents apparaissent dans les actes. Les plus fréquents sont <b>${topMetiers.slice(0, 3).map(x => x[0]).join("</b>, <b>")}</b>.`,
+  `${topMetiers.length} métiers différents apparaissent dans les actes. Les plus fréquents sont <b>${topMetiers.slice(0, 3).map(x => esc(x[0])).join("</b>, <b>")}</b>.`,
   () => `<div class="grille g2">
       <div class="bloc"><h3>Métiers les plus cités</h3>${barresH(topMetiers.slice(0, 16).map(([m, v]) => ({lab:m, v, c:coulCat(CATS.indexOf(metierCat(m)))})), {labW:160})}</div>
       <div class="bloc"><h3>Familles de métiers selon l'époque de naissance</h3>${(() => {
@@ -648,7 +667,7 @@ section("lieux", "D'où l'on vient",
 
 section("noms", "Les noms de famille",
   `${Object.keys(patros).length} patronymes se croisent chez les ancêtres directs. La taille de chaque nom suit le nombre d'ancêtres qui le portent ; sa couleur, la lignée.`,
-  () => `<div class="nuage">${Object.entries(patros).sort((a, b) => a[0].localeCompare(b[0])).map(([s, ids]) => `<a href="arbre.html#${ids.sort((a, b) => ORD[a] - ORD[b])[0]}" style="font-size:${14 + 7 * Math.sqrt(ids.length)}px;color:var(--${P[ids[0]].lig || "autre"})" data-b="${esc(`<b>${esc(s)}</b>${ids.length} ancêtre(s) : ${ids.slice(0, 4).map(i => esc(P[i].given)).join(", ")}${ids.length > 4 ? "…" : ""}`)}">${esc(s)}</a>`).join("")}</div>`);
+  () => `<div class="nuage">${Object.entries(patros).sort((a, b) => a[0].localeCompare(b[0])).map(([s, ids]) => `<a href="arbre.html#${esc(ids.sort((a, b) => ORD[a] - ORD[b])[0])}" style="font-size:${14 + 7 * Math.sqrt(ids.length)}px;color:var(--${P[ids[0]].lig || "autre"})" data-b="${esc(`<b>${esc(s)}</b>${ids.length} ancêtre(s) : ${ids.slice(0, 4).map(i => esc(P[i].given)).join(", ")}${ids.length > 4 ? "…" : ""}`)}">${esc(s)}</a>`).join("")}</div>`);
 
 section("sources", "Les archives",
   `${Math.round(100 * Object.keys(P).filter(i => sources(i)).length / Object.keys(P).length)} % des personnes ont au moins une source citée. ${Object.keys(P).filter(i => !NA[i]?.an).length} personnes n'ont pas encore d'année de naissance.`,
