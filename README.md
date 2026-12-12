@@ -1,5 +1,9 @@
 # Sosa Nostra
 
+**Français** · [English](README.en.md)
+
+![Un vieux registre relié de cuir bordeaux, ouvert sur un socle de pierre noire, d'où s'élève un arbre de filaments lumineux](docs/couverture.png)
+
 Outillage et méthode pour reconstruire son arbre généalogique avec un agent IA de programmation (Claude Code) : l'agent cherche les actes dans les archives en ligne, les archive, tient le journal des sources et met à jour un fichier GEDCOM ; des scripts Python en tirent un arbre interactif, un almanach statistique et une carte des migrations.
 
 Une seule règle, qui structure tout le reste : **pas de fait sans acte**. Ce qui vient d'un arbre en ligne ou d'un souvenir est une piste, marquée comme telle jusqu'à ce qu'un acte original la confirme.
