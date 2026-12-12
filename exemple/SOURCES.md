@@ -31,4 +31,4 @@ Exemple FICTIF : registres, cotes et liens inventés. Les captures correspondant
 
 | Acte | Où | Pourquoi | Courrier |
 |---|---|---|---|
-| Mariage de Louis BRAQUEVAL et Jeanne FONTENIER, vers 1921, Hautbercy | Mairie de Hautbercy, état civil | Registre de moins de 100 ans : pas encore numérisé | à rédiger (skill `courrier-archives`) |
+| Mariage de Louis BRAQUEVAL et Jeanne FONTENIER, vers 1921, Hautbercy | Mairie de Hautbercy, état civil | Registre récent : pas encore en ligne | à rédiger (skill `courrier-archives`) |

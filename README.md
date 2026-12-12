@@ -45,6 +45,7 @@ Puis ouvrir `exemple/arbre.html`, `exemple/statistiques.html` et `exemple/carte.
    - `lieux_manuels` : coordonnées `[longitude, latitude]` des lieux hors de France ;
    - `recherche_archives` : lien de recherche affiché sur chaque lieu de vie (`{lieu}` remplacé par la commune), ou `null` ;
    - `lien_recit` : lien vers un récit familial dans l'en-tête de l'arbre, ou `null` ;
+   - `liens_externes` : liens affichés sur la fiche d'une personne, avec les variables `{nom}`, `{prenom}`, `{lieu}` et `{arbre}` (remplacées et encodées). Par défaut, ceux de Geneanet : `recherche_individu` (recherche de la personne), `cartes_postales` (cartes postales anciennes d'un lieu de vie) et `arbre_membre` (fiche dans l'arbre d'un membre, pour les pistes et les cousinages). Mettre une clé à `null` ou `false` masque ce lien ; `"liens_externes": null` les masque tous. Seules les URL `http:` ou `https:` sont acceptées ;
    - `export` : seuils et mots privés de l'export filtré.
 3. Lancer les scripts sans argument (le dossier par défaut est la racine du dépôt) :
    ```

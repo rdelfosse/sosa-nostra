@@ -15,6 +15,11 @@
     "url": "https://www.google.com/search?q=archives+d%C3%A9partementales+cadastre+{lieu}"
   },
   "lien_recit": null,
+  "liens_externes": {
+    "recherche_individu": "https://www.geneanet.org/fonds/individus/?go=1&nom={nom}&prenom={prenom}",
+    "cartes_postales": "https://www.geneanet.org/cartes-postales/search?q={lieu}",
+    "arbre_membre": "https://gw.geneanet.org/{arbre}?lang=fr&n={nom}&p={prenom}"
+  },
   "export": {
     "seuil_naissance": 1926,
     "seuil_notes": 1870,

@@ -332,6 +332,13 @@ function safeUrl(u){
   if(m) return /^https?$/i.test(m[1]) ? s : null;
   return s;
 }
+// Lien externe configurable (config.json, « liens_externes ») : variables {nom}, {prenom}, {lieu}, {arbre}
+// remplacées et encodées ; null si le lien est désactivé (null ou false) ou si l'URL n'est pas sûre.
+function lienExterne(cle, vars){
+  const modele = ((D.config || {}).liens_externes || {})[cle];
+  if(typeof modele !== "string" || !modele) return null;
+  return safeUrl(modele.replace(/\{(nom|prenom|lieu|arbre)\}/g, (_, k) => encodeURIComponent(vars[k] ?? "")));
+}
 // Lien externe si l'URL est sûre, sinon le texte seul (déjà échappé par l'appelant).
 const lienSur = (u, html, attrs = ' target="_blank" rel="noopener"') => { const s = safeUrl(u); return s ? `<a href="${esc(s)}"${attrs}>${html}</a>` : html; };
 // Couleur CSS acceptée : #rgb à #rrggbbaa ou nom de couleur simple ; sinon gris.
@@ -1084,7 +1091,8 @@ function ouvrir(id, recentrage){
     const carte = c && isFinite(c[0]) && isFinite(c[1]) ? `<a href="https://cartes.gouv.fr/explorer-les-cartes?c=${+c[0]},${+c[1]}&l=GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40$GEOPORTAIL:OGC:WMTS(1;1;1;0)&permalink=yes&z=15" target="_blank" rel="noopener">Carte d'état-major (1820-1866)</a>` : "";
     const ra = CFG.recherche_archives;  // lien de recherche aux archives (config.json), {lieu} remplacé par la commune
     const ad = ra && typeof ra.url === "string" ? lienSur(ra.url.replace("{lieu}", encodeURIComponent(nom)), esc(ra.libelle || "Archives")) : "";
-    const cp = `<a href="https://www.geneanet.org/cartes-postales/search?q=${encodeURIComponent(nom)}" target="_blank" rel="noopener">Cartes postales anciennes (Geneanet)</a>`;
+    const ucp = lienExterne("cartes_postales", {lieu: nom});
+    const cp = ucp ? lienSur(ucp, "Cartes postales anciennes") : "";
     return `<div class="lieu"><div class="t">${esc(nom)}<small>${esc(quoi.join(" · "))}</small></div>
       ${l?.texte ? `<p>${esc(l.texte)}</p>` : ""}${im ? `<div class="vignettes">${im}</div>` : ""}
       <div class="liens">${carte}${ad}${cp}</div></div>`;
@@ -1112,12 +1120,13 @@ function ouvrir(id, recentrage){
   }).join("");
 
   // Geneanet : piste non confirmée, ou indicateur de recherche
-  const rech = `https://www.geneanet.org/fonds/individus/?go=1&nom=${encodeURIComponent(p.surname)}&prenom=${encodeURIComponent((p.given||"").split(" ")[0])}`;
+  const rech = lienExterne("recherche_individu", {nom: p.surname, prenom: (p.given || "").split(" ")[0]});
+  const lienArbre = (a, lib) => { const u = /^[a-z0-9_.-]+$/i.test(a || "") ? lienExterne("arbre_membre", {arbre: a, nom: (p.surname || "").toLowerCase(), prenom: (p.given || "").toLowerCase()}) : null; return u ? lienSur(u, lib) : lib; };
   let gnHtml;
   if(p.piste){
     const pi = p.piste, de = pi.de && P[pi.de] ? lienPers(pi.de) : "";
     const role = {parents:"Parent proposé de", frere:"Frère ou sœur proposé de", enfant:"Enfant proposé de la famille de", conjoint:"Autre union proposée pour"}[pi.role] || "Proposé pour";
-    const arbre = /^[a-z0-9_.-]+$/i.test(pi.arbre) ? `<a href="https://gw.geneanet.org/${esc(pi.arbre)}?lang=fr&n=${encodeURIComponent(p.surname.toLowerCase())}&p=${encodeURIComponent((p.given||"").toLowerCase())}" target="_blank" rel="noopener">arbre ${esc(pi.arbre)}</a>` : esc(pi.arbre);
+    const arbre = /^[a-z0-9_.-]+$/i.test(pi.arbre || "") ? lienArbre(pi.arbre, `arbre ${esc(pi.arbre)}`) : esc(pi.arbre);
     gnHtml = `<div class="alerte-piste"><b>Piste Geneanet non confirmée</b>, d'après ${arbre}. Aucun acte original n'a encore été lu : à vérifier avant de l'intégrer.
       ${pi.note ? `<br>${esc(pi.note)}` : ""}<div style="margin-top:6px"><small>${role}</small>${de}</div></div>`;
   } else if(p.cousin){
@@ -1125,16 +1134,15 @@ function ouvrir(id, recentrage){
     const liens = (co.src || []).map((u, i) => lienSur(u, esc((co.arbres || [])[i] || String(u).split("/")[3]?.split("?")[0] || u))).join(", ");
     gnHtml = co.vivant
       ? `<div class="alerte-piste"><b>Personne vivante</b> : relevée sur Geneanet dans la descendance du Sosa ${esc(co.sosa)}. Prénom, dates et lieux sont masqués.</div>`
-      : `<div class="alerte-piste"><b>Cousin relevé sur Geneanet, non vérifié</b>${liens ? `, d'après ${liens}` : ""}. Descendance du Sosa ${esc(co.sosa)}${co.conjoint ? " (conjoint)" : ""}. Aucun acte original n'a encore été lu : une fois vérifié, il entre dans l'arbre avec une carte pleine.
-        <div style="margin-top:6px"><a href="cousins.html">Liste de tous les cousins</a></div></div>`;
+      : `<div class="alerte-piste"><b>Cousin relevé sur Geneanet, non vérifié</b>${liens ? `, d'après ${liens}` : ""}. Descendance du Sosa ${esc(co.sosa)}${co.conjoint ? " (conjoint)" : ""}. Aucun acte original n'a encore été lu : une fois vérifié, il entre dans l'arbre avec une carte pleine.</div>`;
   } else if(p.gn){
     gnHtml = `<div class="gn ok" title="${esc(p.gn.quoi)}"><i>✓</i> Testée sur Geneanet le ${esc(p.gn.date)}</div>
-      <div class="vie" style="font-size:12px;margin-top:4px">${esc(p.gn.res)}${p.gn.quoi ? ` <small>(${esc(p.gn.quoi)})</small>` : ""} · <a href="${rech}" target="_blank" rel="noopener">relancer</a></div>`;
+      <div class="vie" style="font-size:12px;margin-top:4px">${esc(p.gn.res)}${p.gn.quoi ? ` <small>(${esc(p.gn.quoi)})</small>` : ""}${rech ? ` · ${lienSur(rech, "relancer")}` : ""}</div>`;
   } else {
-    gnHtml = `<div class="gn"><i>○</i> Pas encore cherchée sur Geneanet · <a href="${rech}" target="_blank" rel="noopener">chercher</a></div>`;
+    gnHtml = `<div class="gn"><i>○</i> Pas encore cherchée sur Geneanet${rech ? ` · ${lienSur(rech, "chercher")}` : ""}</div>`;
   }
   if(p.cous && p.cous.arbres.length){
-    const L = p.cous.arbres.map(x => lienSur(x.u || (/^[a-z0-9_.-]+$/i.test(x.a || "") ? "https://gw.geneanet.org/" + x.a : ""), esc(x.a), ` target="_blank" rel="noopener" title="${esc(x.m || "")}"`));
+    const L = p.cous.arbres.map(x => `<span title="${esc(x.m || "")}">${x.u ? lienSur(x.u, esc(x.a)) : lienArbre(x.a, esc(x.a))}</span>`);
     gnHtml += `<details class="gn-cous" style="font-size:12px;margin-top:6px"><summary class="gn ok" style="cursor:pointer;list-style:none"><i>⇄</i> Même personne dans ${L.length} arbre${L.length > 1 ? "s" : ""} Geneanet (cousinages validés${p.cous.date ? " le " + esc(p.cous.date) : ""})</summary>
       <div class="vie" style="margin-top:4px;line-height:1.6">${L.join(" · ")}<br><small>À confirmer sur la page « Trouver des cousins ». Ce sont des correspondances d'arbres, pas des preuves.</small></div></details>`;
   }

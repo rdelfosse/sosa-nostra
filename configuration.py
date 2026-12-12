@@ -36,6 +36,13 @@ DEFAUTS = {
     "recherche_archives": None,
     # Lien vers un récit familial affiché dans l'en-tête de l'arbre : {"libelle": "...", "url": "recits/....html"} ou null
     "lien_recit": None,
+    # Liens externes de la fiche personne. Variables remplacées (encodées) : {nom}, {prenom}, {lieu}, {arbre}.
+    # null ou false : le lien n'est pas affiché. Seules les URL http(s) sont acceptées par la page.
+    "liens_externes": {
+        "recherche_individu": "https://www.geneanet.org/fonds/individus/?go=1&nom={nom}&prenom={prenom}",
+        "cartes_postales": "https://www.geneanet.org/cartes-postales/search?q={lieu}",
+        "arbre_membre": "https://gw.geneanet.org/{arbre}?lang=fr&n={nom}&p={prenom}",
+    },
     "export": {
         "seuil_naissance": 1926,   # personnes nées (ou estimées nées) cette année ou après : retirées
         "seuil_notes": 1870,       # notes retirées pour les personnes nées cette année ou après
@@ -58,9 +65,13 @@ def charger(argv=None):
     for f in (dossier / "config.json", ICI / "config.json"):
         if f.exists():
             lu = json.loads(f.read_text(encoding="utf-8"))
-            exp = {**cfg["export"], **lu.get("export", {})}
+            exp = {**cfg["export"], **(lu.get("export") or {})}
+            le = lu.get("liens_externes", {})
+            # « liens_externes »: null ou false masque tous les liens ; sinon fusion clé par clé avec les défauts
+            liens = {k: None for k in cfg["liens_externes"]} if le in (None, False) else {**cfg["liens_externes"], **le}
             cfg.update(lu)
             cfg["export"] = exp
+            cfg["liens_externes"] = liens
             break
     for q in cfg["quartiers"]:
         if q.get("cle") and (not re.match(r"^[a-z][a-z0-9_-]*$", q["cle"]) or q["cle"] in RESERVES):

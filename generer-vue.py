@@ -630,7 +630,7 @@ def config_page(cfg, quarts):
     """Réglages transmis aux gabarits HTML (titres, quartiers et leurs couleurs, liens facultatifs)."""
     return {"titre": cfg["titre"], "titre_almanach": cfg["titre_almanach"], "nom_famille": cfg["nom_famille"],
             "quartiers": quarts, "recherche_archives": cfg.get("recherche_archives"),
-            "lien_recit": cfg.get("lien_recit")}
+            "lien_recit": cfg.get("lien_recit"), "liens_externes": cfg.get("liens_externes") or {}}
 
 
 def main():

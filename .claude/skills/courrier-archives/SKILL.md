@@ -9,21 +9,37 @@ description: Rédiger une demande d'acte ou de recherche à une mairie ou à un 
 
 | Situation | Destinataire |
 |---|---|
-| Acte d'état civil récent (en général moins de 100 ans), pas encore versé | **Mairie** de la commune où l'acte a été dressé, service de l'état civil |
+| Acte d'état civil récent, pas encore en ligne | **Mairie** de la commune où l'acte a été dressé, service de l'état civil |
 | Registre ancien non numérisé, lacunaire, abîmé ; fonds notariaux, militaires (registres matricules), hospitaliers | **Archives départementales** (salle de lecture ou service des recherches par correspondance) |
 | Grande ville avec archives municipales | **Archives municipales** (registres anciens, recensements, plans) |
-| Acte dressé à l'étranger | Archives de l'État ou de la province concernée ; pour un Français né à l'étranger, service central d'état civil |
+| Acte dressé à l'étranger | Archives de l'État ou de la province concernée |
 
-Vérifier d'abord sur le site du destinataire s'il existe un formulaire en ligne : beaucoup de mairies passent par la demande d'acte en ligne de service-public.fr pour les actes récents.
+Vérifier d'abord sur le site du destinataire s'il existe un formulaire de demande en ligne.
 
-## 2. Qui peut obtenir quoi (actes récents)
+## 2. Qui peut obtenir quoi, selon le type d'acte
 
-- **Acte de décès** : copie délivrable à toute personne.
-- **Acte de naissance ou de mariage de plus de 75 ans** : librement communicable, à toute personne.
-- **Acte de naissance ou de mariage de moins de 75 ans** : la copie intégrale et l'extrait avec filiation ne sont délivrés qu'à la personne concernée, à son conjoint, à ses ascendants ou descendants, à son représentant légal (et à quelques professions habilitées). Un descendant doit **prouver sa filiation** : joindre la copie de ses propres actes ou du livret de famille établissant la chaîne jusqu'à la personne (un acte par génération) ainsi qu'une pièce d'identité.
-- L'extrait sans filiation est délivrable à tous, mais il ne donne pas les parents : inutile en généalogie.
+Règles relevées sur service-public.gouv.fr. Avant l'envoi, les revérifier sur ces pages ; pour le texte exact, voir Légifrance (Code du patrimoine, art. L213-2).
 
-Ces règles sont à revérifier sur service-public.fr avant l'envoi (elles évoluent).
+### Naissance ([F1427](https://www.service-public.gouv.fr/particuliers/vosdroits/F1427))
+
+- **Copie intégrale et extrait avec filiation, à tout moment** : la personne concernée (si elle est majeure) ou son représentant légal, son conjoint ou partenaire de PACS, ses ascendants, ses descendants et les professionnels autorisés par la loi.
+- **Toute autre personne** attend 75 ans après l'acte, ou 25 ans après le décès si ce délai est plus court. Si l'acte concerne un mineur, le délai est de 100 ans, ou 25 ans après le décès si ce délai est plus court.
+- **Extrait sans filiation** : délivré à toute personne, sans justification. Il ne donne pas les parents, donc il sert peu en généalogie.
+
+### Mariage ([F1432](https://www.service-public.gouv.fr/particuliers/vosdroits/F1432))
+
+- Mêmes règles que pour la naissance.
+- Par courrier, la demande de l'acte d'une autre personne doit être accompagnée de la copie de sa pièce d'identité et d'un justificatif de filiation directe (copie de son acte de naissance, livret de famille…).
+
+### Décès ([F1444](https://www.service-public.gouv.fr/particuliers/vosdroits/F1444))
+
+- Toute personne peut le demander à la mairie, sans justification ni pièce d'identité.
+
+### En pratique pour une recherche généalogique
+
+- Pour ses **ancêtres en ligne directe**, un descendant écrit directement à la mairie, en joignant la chaîne de filiation : son propre acte de naissance et ceux des générations intermédiaires, ou le livret de famille.
+- Pour un **collatéral** (oncle, tante, cousin), il faut attendre l'expiration des délais.
+- Les registres en ligne s'arrêtent en général là où commencent les délais de 75 ou 100 ans : c'est pour la période qui suit qu'on écrit à la mairie.
 
 ## 3. Ce qu'il faut demander
 
@@ -58,8 +74,8 @@ Dans le cadre de recherches sur l'histoire de ma famille, je vous serais reconna
      acte du [date] (ou : entre [année] et [année]), [repéré à la table décennale AAAA-AAAA sous le numéro n],
      fils de [père] et de [mère].
 
-[Si l'acte a moins de 75 ans :] Je suis son [arrière-petit-fils] : vous trouverez ci-joint les copies des actes qui établissent ma filiation, ainsi que la copie de ma pièce d'identité.
-[Si l'acte a plus de 75 ans :] Cet acte a plus de 75 ans : il est donc librement communicable.
+[Ancêtre en ligne directe, acte de naissance ou de mariage encore dans les délais :] Je suis son [arrière-petit-fils] : vous trouverez ci-joint la copie de ma pièce d'identité et les copies des actes qui établissent ma filiation directe jusqu'à lui ([mon acte de naissance, celui de mon père…] / [livret de famille]).
+[Acte de décès : aucune pièce à joindre.]
 
 Je souhaite en particulier connaître [le nom du déclarant / les mentions marginales].
 

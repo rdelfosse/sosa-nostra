@@ -116,7 +116,6 @@ svg .axe{stroke:var(--encre2);stroke-width:1}
 <div class="haut">
   <a class="retour" href="arbre.html">← L'arbre</a>
   <a class="retour" href="carte.html">La carte</a>
-  <a class="retour" href="cousins.html" id="lienCousins" hidden>Les cousins</a>
   <nav id="nav"></nav>
   <button class="th" id="bTheme" title="Mode sombre / clair"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
 </div>
@@ -151,7 +150,6 @@ CFG.quartiers = (CFG.quartiers || []).filter(x => x && safeKey(x.cle));
   st.textContent = `:root{${q.map(x => `--${x.cle}:${safeColor(x.couleur)}`).join(";")}}:root[data-theme=dark]{${q.map(x => `--${x.cle}:${safeColor(x.couleur_sombre || x.couleur)}`).join(";")}}`;
   document.head.appendChild(st);
 })();
-if((D.stats || {}).cousins) document.getElementById("lienCousins").hidden = false;
 document.title = [CFG.titre_almanach || "Almanach de la famille", CFG.nom_famille].filter(Boolean).join(" ");
 const P = {}, F = D.F, C = D.coords || {};
 for(const [k, p] of Object.entries(D.P)) if(!p.piste) P[k] = p;
