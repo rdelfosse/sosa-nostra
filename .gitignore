@@ -1,0 +1,52 @@
+# =====================================================================
+# Données personnelles : JAMAIS dans le dépôt (personnes vivantes, actes,
+# adresses, correspondances). Seul l'arbre FICTIF d'exemple/ est versionné.
+# =====================================================================
+
+# Arbre GEDCOM, sauvegardes et exports
+*.ged
+!exemple/arbre.ged
+
+# Réglages personnels (racine, nom de famille) : partir de config.exemple.json
+config.json
+!exemple/config.json
+
+# Actes et captures d'archives
+documents/
+!exemple/documents/
+
+# Journal de recherche, tâches et rapports de tri
+SOURCES.md
+!exemple/SOURCES.md
+TODO.md
+COUSINAGES*.md
+PISTES*.md
+FRATRIES*.md
+RAPPORT_export.md
+
+# Courriers, récits, relevés en ligne
+courriers/
+recits/
+cousins/
+geneanet*.json
+cousins*.json
+
+# Lieux (révèlent où la famille a vécu)
+lieux.json
+lieux-coords.json
+!exemple/lieux-coords.json
+
+# Pages générées (contiennent tout l'arbre)
+arbre.html
+statistiques.html
+carte.html
+cousins.html
+export/*.ged
+exemple/export/
+
+# Python et système
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini

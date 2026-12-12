@@ -1,0 +1,551 @@
+0 HEAD
+1 SOUR SOSA-NOSTRA
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG French
+1 NOTE Arbre FICTIF d'exemple : personnes, lieux, sources et cotes inventés.
+0 @I1@ INDI
+1 NAME Camille /BRAQUEVAL/
+2 GIVN Camille
+2 SURN BRAQUEVAL
+1 SEX M
+1 RESN privacy
+1 NOTE Personne vivante (fictive) : aucune date ni lieu dans l'arbre.
+1 FAMC @F1@
+0 @I2@ INDI
+1 NAME Louis /BRAQUEVAL/
+2 GIVN Louis
+2 SURN BRAQUEVAL
+1 SEX M
+1 BIRT
+2 DATE 12 MAR 1893
+2 PLAC Vauxmolin, 59, Nord, France
+1 DEAT
+2 DATE 4 NOV 1961
+2 PLAC Brasmont, 59, Nord, France
+1 OCCU tisserand
+1 FAMC @F2@
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Jeanne /FONTENIER/
+2 GIVN Jeanne
+2 SURN FONTENIER
+1 SEX F
+1 BIRT
+2 DATE 2 JUL 1896
+2 PLAC Hautbercy, 59, Nord, France
+1 DEAT
+2 DATE ABT 1970
+2 PLAC Brasmont, 59, Nord, France
+1 OCCU couturière
+1 FAMC @F3@
+1 FAMS @F1@
+0 @I4@ INDI
+1 NAME Augustin /BRAQUEVAL/
+2 GIVN Augustin
+2 SURN BRAQUEVAL
+1 SEX M
+1 BIRT
+2 DATE 8 JAN 1861
+2 PLAC Vauxmolin, 59, Nord, France
+1 DEAT
+2 DATE 17 FEB 1924
+2 PLAC Vauxmolin, 59, Nord, France
+1 OCCU tisserand
+1 FAMC @F4@
+1 FAMS @F2@
+0 @I5@ INDI
+1 NAME Rosalie /CARLIGNY/
+2 GIVN Rosalie
+2 SURN CARLIGNY
+1 SEX F
+1 BIRT
+2 DATE 30 SEP 1864
+2 PLAC Saint-Ernel, 59, Nord, France
+1 DEAT
+2 DATE 21 APR 1931
+2 PLAC Vauxmolin, 59, Nord, France
+1 OCCU fileuse
+1 FAMC @F5@
+1 FAMS @F2@
+0 @I6@ INDI
+1 NAME Désiré /FONTENIER/
+2 GIVN Désiré
+2 SURN FONTENIER
+1 SEX M
+1 BIRT
+2 DATE 14 AUG 1858
+2 PLAC Hautbercy, 59, Nord, France
+1 DEAT
+2 DATE 3 DEC 1915
+2 PLAC Hautbercy, 59, Nord, France
+1 OCCU cordonnier
+1 FAMC @F6@
+1 FAMS @F3@
+0 @I7@ INDI
+1 NAME Philomène /DUQUESNOIR/
+2 GIVN Philomène
+2 SURN DUQUESNOIR
+1 SEX F
+1 BIRT
+2 DATE 22 MAY 1862
+2 PLAC Courtelieu, 62, Pas-de-Calais, France
+1 DEAT
+2 DATE 9 JAN 1938
+2 PLAC Hautbercy, 59, Nord, France
+1 OCCU ménagère
+1 FAMC @F7@
+1 FAMS @F3@
+0 @I8@ INDI
+1 NAME Pierre Joseph /BRAQUEVAL/
+2 GIVN Pierre Joseph
+2 SURN BRAQUEVAL
+1 SEX M
+1 BIRT
+2 DATE 17 APR 1832
+2 PLAC Vauxmolin, 59, Nord, France
+2 SOUR @S2@
+3 PAGE acte n° 21, vue 48
+2 OBJE
+3 FILE documents/1832-04-17_naissance_BRAQUEVAL-Pierre-Joseph_Vauxmolin.png
+3 FORM png
+3 TITL 1832-04-17 naissance BRAQUEVAL-Pierre-Joseph Vauxmolin
+1 DEAT
+2 DATE 6 OCT 1880
+2 PLAC Vauxmolin, 59, Nord, France
+1 OCCU cultivateur
+1 FAMC @F8@
+1 FAMS @F4@
+0 @I9@ INDI
+1 NAME Catherine /LAMBERCQ/
+2 GIVN Catherine
+2 SURN LAMBERCQ
+1 SEX F
+1 BIRT
+2 DATE 11 FEB 1835
+2 PLAC Ostrevelle, 59, Nord, France
+1 DEAT
+2 DATE 19 MAR 1899
+2 PLAC Vauxmolin, 59, Nord, France
+1 OCCU fileuse
+1 FAMC @F9@
+1 FAMS @F4@
+0 @I10@ INDI
+1 NAME Jean-Baptiste /CARLIGNY/
+2 GIVN Jean-Baptiste
+2 SURN CARLIGNY
+1 SEX M
+1 BIRT
+2 DATE 5 JUN 1830
+2 PLAC Saint-Ernel, 59, Nord, France
+1 DEAT
+2 DATE 28 AUG 1877
+2 PLAC Saint-Ernel, 59, Nord, France
+1 OCCU laboureur
+1 FAMC @F10@
+1 FAMS @F5@
+0 @I11@ INDI
+1 NAME Sophie /VASSEROT/
+2 GIVN Sophie
+2 SURN VASSEROT
+1 SEX F
+1 BIRT
+2 DATE ABT 1836
+2 PLAC Saint-Ernel, 59, Nord, France
+1 DEAT
+2 DATE 13 JAN 1901
+2 PLAC Saint-Ernel, 59, Nord, France
+1 FAMS @F5@
+0 @I12@ INDI
+1 NAME Charles /FONTENIER/
+2 GIVN Charles
+2 SURN FONTENIER
+1 SEX M
+1 BIRT
+2 DATE 20 OCT 1827
+2 PLAC Hautbercy, 59, Nord, France
+1 DEAT
+2 DATE 2 MAR 1890
+2 PLAC Hautbercy, 59, Nord, France
+1 OCCU cordonnier
+1 FAMC @F11@
+1 FAMS @F6@
+1 FAMS @F14@
+0 @I13@ INDI
+1 NAME Victoire /POTTEVIN/
+2 GIVN Victoire
+2 SURN POTTEVIN
+1 SEX F
+1 BIRT
+2 DATE 7 DEC 1830
+2 PLAC Marlinghem, 62, Pas-de-Calais, France
+1 DEAT
+2 DATE 15 JUL 1872
+2 PLAC Hautbercy, 59, Nord, France
+1 FAMS @F6@
+0 @I14@ INDI
+1 NAME Auguste /DUQUESNOIR/
+2 GIVN Auguste
+2 SURN DUQUESNOIR
+1 SEX M
+1 BIRT
+2 DATE 3 MAR 1834
+2 PLAC Courtelieu, 62, Pas-de-Calais, France
+1 DEAT
+2 DATE ABT 1898
+2 PLAC Courtelieu, 62, Pas-de-Calais, France
+1 OCCU charron
+1 FAMS @F7@
+0 @I15@ INDI
+1 NAME Eugénie /LESCROART/
+2 GIVN Eugénie
+2 SURN LESCROART
+1 SEX F
+1 BIRT
+2 DATE BEF 1840
+2 PLAC Courtelieu, 62, Pas-de-Calais, France
+1 DEAT
+2 DATE 26 JUN 1880
+2 PLAC Courtelieu, 62, Pas-de-Calais, France
+1 FAMS @F7@
+0 @I16@ INDI
+1 NAME Jean Joseph /BRAQUEVAL/
+2 GIVN Jean Joseph
+2 SURN BRAQUEVAL
+1 SEX M
+1 BIRT
+2 DATE 3 NOV 1801
+2 PLAC Vauxmolin, 59, Nord, France
+2 SOUR @S2@
+3 PAGE an X, acte n° 9, vue 6
+2 OBJE
+3 FILE documents/1801-11-03_naissance_BRAQUEVAL-Jean-Joseph_Vauxmolin.png
+3 FORM png
+3 TITL 1801-11-03 naissance BRAQUEVAL-Jean-Joseph Vauxmolin
+1 DEAT
+2 DATE 12 SEP 1866
+2 PLAC Vauxmolin, 59, Nord, France
+1 OCCU manouvrier
+1 FAMC @F12@
+1 FAMS @F8@
+0 @I17@ INDI
+1 NAME Marie Rose /WATTRELOT/
+2 GIVN Marie Rose
+2 SURN WATTRELOT
+1 SEX F
+1 BIRT
+2 DATE 19 JAN 1805
+2 PLAC Ostrevelle, 59, Nord, France
+1 DEAT
+2 DATE 2 FEB 1871
+2 PLAC Vauxmolin, 59, Nord, France
+1 OCCU fileuse
+1 FAMC @F13@
+1 FAMS @F8@
+0 @I18@ INDI
+1 NAME Antoine /LAMBERCQ/
+2 GIVN Antoine
+2 SURN LAMBERCQ
+1 SEX M
+1 BIRT
+2 DATE ABT 1808
+1 DEAT
+2 DATE 1860
+2 PLAC Ostrevelle, 59, Nord, France
+1 OCCU journalier
+1 FAMS @F9@
+0 @I19@ INDI
+1 NAME Félicité /MARQUELET/
+2 GIVN Félicité
+2 SURN MARQUELET
+1 SEX F
+1 BIRT
+2 DATE 1810
+1 FAMS @F9@
+0 @I20@ INDI
+1 NAME Marie /BRAQUEVAL/
+2 GIVN Marie
+2 SURN BRAQUEVAL
+1 SEX F
+1 BIRT
+2 DATE 2 MAY 1888
+2 PLAC Vauxmolin, 59, Nord, France
+1 DEAT
+2 DATE 10 AUG 1890
+2 PLAC Vauxmolin, 59, Nord, France
+1 FAMC @F2@
+0 @I21@ INDI
+1 NAME Henri /BRAQUEVAL/
+2 GIVN Henri
+2 SURN BRAQUEVAL
+1 SEX M
+1 BIRT
+2 DATE 27 NOV 1890
+2 PLAC Vauxmolin, 59, Nord, France
+1 DEAT
+2 DATE 1951
+2 PLAC Brasmont, 59, Nord, France
+1 OCCU mineur
+1 FAMC @F2@
+0 @I22@ INDI
+1 NAME Jules /FONTENIER/
+2 GIVN Jules
+2 SURN FONTENIER
+1 SEX M
+1 BIRT
+2 DATE 16 APR 1885
+2 PLAC Hautbercy, 59, Nord, France
+1 FAMC @F3@
+0 @I23@ INDI
+1 NAME Adèle /BRAQUEVAL/
+2 GIVN Adèle
+2 SURN BRAQUEVAL
+1 SEX F
+1 BIRT
+2 DATE 29 AUG 1858
+2 PLAC Vauxmolin, 59, Nord, France
+1 DEAT
+2 DATE 1859
+2 PLAC Vauxmolin, 59, Nord, France
+1 FAMC @F4@
+0 @I24@ INDI
+1 NAME Rose /BRAQUEVAL/
+2 GIVN Rose
+2 SURN BRAQUEVAL
+1 SEX F
+1 BIRT
+2 DATE 12 JUN 1830
+2 PLAC Vauxmolin, 59, Nord, France
+1 DEAT
+2 DATE 1888
+2 PLAC Saint-Ernel, 59, Nord, France
+1 OCCU dentellière
+1 FAMC @F8@
+0 @I25@ INDI
+1 NAME Pierre /CARLIGNY/
+2 GIVN Pierre
+2 SURN CARLIGNY
+1 SEX M
+1 BIRT
+2 DATE ABT 1800
+1 DEAT
+2 DATE 1858
+2 PLAC Saint-Ernel, 59, Nord, France
+1 OCCU laboureur
+1 FAMS @F10@
+0 @I26@ INDI
+1 NAME Marie Anne /DESTREBECQ/
+2 GIVN Marie Anne
+2 SURN DESTREBECQ
+1 SEX F
+1 BIRT
+2 DATE ABT 1803
+1 NOTE En attente de vérification (Geneanet) : nom et naissance relevés sur un arbre en ligne (URL exacte de la fiche à noter ici), non confirmés par un acte.
+1 FAMS @F10@
+0 @I27@ INDI
+1 NAME Louis /FONTENIER/
+2 GIVN Louis
+2 SURN FONTENIER
+1 SEX M
+1 BIRT
+2 DATE 9 JAN 1798
+2 PLAC Hautbercy, 59, Nord, France
+1 DEAT
+2 DATE 1850
+2 PLAC Hautbercy, 59, Nord, France
+1 OCCU cordonnier
+1 FAMS @F11@
+0 @I28@ INDI
+1 NAME Angélique /VERLINDHEM/
+2 GIVN Angélique
+2 SURN VERLINDHEM
+1 SEX F
+1 BIRT
+2 DATE ABT 1800
+2 PLAC Hérinval, Hainaut, Belgique
+1 DEAT
+2 DATE 1863
+2 PLAC Hautbercy, 59, Nord, France
+1 FAMS @F11@
+0 @I29@ INDI
+1 NAME Jacques /BRAQUEVAL/
+2 GIVN Jacques
+2 SURN BRAQUEVAL
+1 SEX M
+1 BIRT
+2 DATE ABT 1772
+2 PLAC Vauxmolin, 59, Nord, France
+1 DEAT
+2 DATE 14 MAR 1830
+2 PLAC Vauxmolin, 59, Nord, France
+1 OCCU manouvrier
+1 FAMS @F12@
+0 @I30@ INDI
+1 NAME Marie Josèphe /QUENTELOT/
+2 GIVN Marie Josèphe
+2 SURN QUENTELOT
+1 SEX F
+1 BIRT
+2 DATE ABT 1775
+1 DEAT
+2 DATE 1841
+2 PLAC Vauxmolin, 59, Nord, France
+1 FAMS @F12@
+0 @I31@ INDI
+1 NAME Nicolas /WATTRELOT/
+2 GIVN Nicolas
+2 SURN WATTRELOT
+1 SEX M
+1 BIRT
+2 DATE ABT 1770
+2 PLAC Ostrevelle, 59, Nord, France
+1 OCCU tisserand
+1 FAMS @F13@
+0 @I32@ INDI
+1 NAME Anne /BOUCQUEMONT/
+2 GIVN Anne
+2 SURN BOUCQUEMONT
+1 SEX F
+1 BIRT
+2 DATE ABT 1774
+1 FAMS @F13@
+0 @I33@ INDI
+1 NAME Hortense /VASSEROT/
+2 GIVN Hortense
+2 SURN VASSEROT
+1 SEX F
+1 BIRT
+2 DATE 1840
+2 PLAC Hautbercy, 59, Nord, France
+1 DEAT
+2 DATE 1905
+2 PLAC Hautbercy, 59, Nord, France
+1 FAMS @F14@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+1 MARR
+2 DATE ABT 1921
+2 PLAC Hautbercy, 59, Nord, France
+0 @F2@ FAM
+1 HUSB @I4@
+1 WIFE @I5@
+1 CHIL @I20@
+1 CHIL @I21@
+1 CHIL @I2@
+1 MARR
+2 DATE 24 APR 1886
+2 PLAC Vauxmolin, 59, Nord, France
+0 @F3@ FAM
+1 HUSB @I6@
+1 WIFE @I7@
+1 CHIL @I22@
+1 CHIL @I3@
+1 MARR
+2 DATE 6 OCT 1883
+2 PLAC Hautbercy, 59, Nord, France
+2 SOUR @S3@
+3 PAGE acte n° 14, vue 211
+2 OBJE
+3 FILE documents/1883-10-06_mariage_FONTENIER-DUQUESNOIR_Hautbercy.png
+3 FORM png
+3 TITL 1883-10-06 mariage FONTENIER-DUQUESNOIR Hautbercy
+2 NOTE Témoins : Auguste DUQUESNOIR, charron, père de l'épouse ; Jean Pierre MORVILLAIN, cordonnier, 41 ans, ami de l'époux.
+0 @F4@ FAM
+1 HUSB @I8@
+1 WIFE @I9@
+1 CHIL @I23@
+1 CHIL @I4@
+1 MARR
+2 DATE 20 MAY 1856
+2 PLAC Vauxmolin, 59, Nord, France
+2 SOUR @S2@
+3 PAGE acte n° 7, vue 130
+2 OBJE
+3 FILE documents/1856-05-20_mariage_BRAQUEVAL-LAMBERCQ_Vauxmolin.png
+3 FORM png
+3 TITL 1856-05-20 mariage BRAQUEVAL-LAMBERCQ Vauxmolin
+2 NOTE Témoins : Jean Joseph BRAQUEVAL, manouvrier, père de l'époux ; Antoine LAMBERCQ, journalier, père de l'épouse.
+0 @F5@ FAM
+1 HUSB @I10@
+1 WIFE @I11@
+1 CHIL @I5@
+1 MARR
+2 DATE BEF 1864
+0 @F6@ FAM
+1 HUSB @I12@
+1 WIFE @I13@
+1 CHIL @I6@
+1 MARR
+2 DATE 15 FEB 1852
+2 PLAC Hautbercy, 59, Nord, France
+0 @F7@ FAM
+1 HUSB @I14@
+1 WIFE @I15@
+1 CHIL @I7@
+1 MARR
+2 DATE ABT 1859
+2 PLAC Courtelieu, 62, Pas-de-Calais, France
+0 @F8@ FAM
+1 HUSB @I16@
+1 WIFE @I17@
+1 CHIL @I24@
+1 CHIL @I8@
+1 MARR
+2 DATE 8 JAN 1828
+2 PLAC Vauxmolin, 59, Nord, France
+0 @F9@ FAM
+1 HUSB @I18@
+1 WIFE @I19@
+1 CHIL @I9@
+0 @F10@ FAM
+1 HUSB @I25@
+1 WIFE @I26@
+1 CHIL @I10@
+0 @F11@ FAM
+1 HUSB @I27@
+1 WIFE @I28@
+1 CHIL @I12@
+1 MARR
+2 DATE ABT 1824
+2 PLAC Hautbercy, 59, Nord, France
+0 @F12@ FAM
+1 HUSB @I29@
+1 WIFE @I30@
+1 CHIL @I16@
+1 MARR
+2 DATE ABT 1797
+2 PLAC Vauxmolin, 59, Nord, France
+2 SOUR @S1@
+3 PAGE vue 214
+0 @F13@ FAM
+1 HUSB @I31@
+1 WIFE @I32@
+1 CHIL @I17@
+0 @F14@ FAM
+1 HUSB @I12@
+1 WIFE @I33@
+1 MARR
+2 DATE 11 NOV 1874
+2 PLAC Hautbercy, 59, Nord, France
+2 NOTE Second mariage de Charles FONTENIER, veuf de Victoire POTTEVIN.
+0 @S1@ SOUR
+1 TITL Registres paroissiaux de Vauxmolin, 1737-1792
+1 AUTH Archives départementales (exemple fictif)
+1 PUBL cote 9 E 999/1
+0 @S2@ SOUR
+1 TITL État civil de Vauxmolin, naissances, mariages, décès, 1793-1902
+1 AUTH Archives départementales (exemple fictif)
+1 PUBL cote 9 E 999/2
+0 @S3@ SOUR
+1 TITL État civil de Hautbercy, mariages, 1863-1902
+1 AUTH Archives départementales (exemple fictif)
+1 PUBL cote 9 E 998/4
+0 @S4@ SOUR
+1 TITL Tables décennales de Saint-Ernel, 1853-1862
+1 AUTH Archives départementales (exemple fictif)
+1 PUBL cote 9 E 997/T3
+0 TRLR

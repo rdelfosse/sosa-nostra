@@ -1,0 +1,24 @@
+{
+  "titre": "Arbre de famille",
+  "titre_almanach": "Almanach de la famille",
+  "nom_famille": "Votre nom",
+  "racine": "I1",
+  "quartiers": [
+    {"cle": "q1", "nom": "Lignée du grand-père paternel", "court": "Paternel-paternel", "couleur": "#3d5a80", "couleur_sombre": "#7fa3d1"},
+    {"cle": "q2", "nom": "Lignée de la grand-mère paternelle", "court": "Paternel-maternel", "couleur": "#5d8150", "couleur_sombre": "#8fbb7e"},
+    {"cle": "q3", "nom": "Lignée du grand-père maternel", "court": "Maternel-paternel", "couleur": "#b0603b", "couleur_sombre": "#e08d66"},
+    {"cle": "q4", "nom": "Lignée de la grand-mère maternelle", "court": "Maternel-maternel", "couleur": "#7c4a7c", "couleur_sombre": "#bf8fbf"}
+  ],
+  "lieux_manuels": {},
+  "recherche_archives": {
+    "libelle": "Chercher ce lieu aux archives départementales",
+    "url": "https://www.google.com/search?q=archives+d%C3%A9partementales+cadastre+{lieu}"
+  },
+  "lien_recit": null,
+  "export": {
+    "seuil_naissance": 1926,
+    "seuil_notes": 1870,
+    "seuil_adresses": 1850,
+    "mots_prives": []
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "titre": "Arbre de famille",
+  "titre_almanach": "Almanach de la famille",
+  "nom_famille": "Braqueval",
+  "racine": "I1",
+  "quartiers": [
+    {"cle": "braqueval", "grand_parent": "I4", "nom": "Braqueval · Lambercq · Wattrelot", "court": "Braqueval"},
+    {"cle": "carligny", "grand_parent": "I5", "nom": "Carligny · Vasserot", "court": "Carligny"},
+    {"cle": "fontenier", "grand_parent": "I6", "nom": "Fontenier · Pottevin", "court": "Fontenier"},
+    {"cle": "duquesnoir", "grand_parent": "I7", "nom": "Duquesnoir · Lescroart", "court": "Duquesnoir"}
+  ],
+  "lieux_manuels": {
+    "Hérinval": [3.912, 50.471]
+  },
+  "recherche_archives": null,
+  "lien_recit": null,
+  "export": {
+    "seuil_naissance": 1926,
+    "seuil_notes": 1870,
+    "seuil_adresses": 1850,
+    "mots_prives": ["Camille"]
+  }
+}

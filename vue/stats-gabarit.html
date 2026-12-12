@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Almanach de la famille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papier:#f4eee2; --papier2:#ebe3d3; --carte:#fffdf8; --encre:#2b2520; --encre2:#6b6259; --trait:#d6cbb8;
+  --or:#a8822e;
+  --souche:#a8822e; --autre:#8a8178;  /* couleurs des quartiers : config.json */
+  --homme:#41678c; --femme:#a95b55;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cp-bas:#c0574a; --cp-moy:#c99a2e; --cp-haut:#5d8150;
+  --c1:#3d5a80; --c2:#5d8150; --c3:#b0603b; --c4:#7c4a7c; --c5:#a8822e; --c6:#4f8a8b; --c7:#9c5b7a; --c8:#8a8178;
+}
+[data-theme="dark"]{
+  --papier:#191714; --papier2:#262220; --carte:#24211d; --encre:#ece4d6; --encre2:#a59b8d; --trait:#3b352e;
+  --or:#d4ad55;
+  --souche:#d4ad55; --autre:#a39a90;
+  --homme:#86acd2; --femme:#dc8f88;
+  --cp-bas:#d9705f; --cp-moy:#d9ae45; --cp-haut:#8fbb7e;
+  --c1:#7fa3d1; --c2:#8fbb7e; --c3:#e08d66; --c4:#bf8fbf; --c5:#d4ad55; --c6:#7cbcbd; --c7:#d48fb0; --c8:#a39a90;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--papier);color:var(--encre);font-family:var(--sans);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+a{color:inherit}
+button{font:inherit;color:inherit}
+/* barre du haut */
+.haut{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:18px;padding:12px 28px;background:color-mix(in srgb,var(--papier) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--trait)}
+.haut a.retour{display:flex;align-items:center;gap:6px;text-decoration:none;font-size:13.5px;border:1px solid var(--trait);border-radius:999px;padding:5px 12px;background:var(--carte)}
+.haut a.retour:hover{border-color:var(--encre2)}
+.haut nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.haut nav a{text-decoration:none;font-size:13px;color:var(--encre2);padding:5px 10px;border-radius:6px;white-space:nowrap}
+.haut nav a:hover,.haut nav a.ici{color:var(--encre);background:var(--papier2)}
+.haut .th{border:1px solid var(--trait);background:var(--carte);border-radius:999px;width:32px;height:32px;cursor:pointer;display:grid;place-items:center}
+main{max-width:1180px;margin:0 auto;padding:46px 28px 120px}
+/* en-tête éditorial */
+.une{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:end;padding-bottom:34px;border-bottom:1px solid var(--encre)}
+.une h1{font-family:var(--serif);font-weight:500;font-size:64px;line-height:.95;margin:0;text-wrap:balance}
+.une h1 em{color:var(--or);font-weight:500}
+.une p{margin:14px 0 0;color:var(--encre2);max-width:46ch;text-wrap:pretty}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:0 26px}
+.kpi{border-top:1px solid var(--trait);padding:10px 0 14px}
+.kpi .l{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--encre2)}
+.kpi .v{font-family:var(--serif);font-size:40px;line-height:1.05;font-weight:500}
+.kpi .s{font-size:12.5px;color:var(--encre2)}
+/* sections */
+section{padding:58px 0 10px;border-bottom:1px solid var(--trait)}
+.tete{display:grid;grid-template-columns:200px 1fr;gap:32px;margin-bottom:26px}
+.tete .num{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--or);padding-top:12px}
+.tete h2{font-family:var(--serif);font-weight:500;font-size:40px;line-height:1;margin:0 0 10px}
+.tete .lede{font-family:var(--serif);font-size:21px;line-height:1.35;margin:0;max-width:62ch;text-wrap:pretty}
+.tete .lede b{font-weight:600}
+.corps{margin-left:232px}
+.grille{display:grid;gap:22px 34px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.bloc h3{font-size:11.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--encre2);font-weight:600;margin:0 0 10px;padding-top:9px;border-top:1px solid var(--trait)}
+.bloc .note{font-size:12.5px;color:var(--encre2);margin-top:8px;text-wrap:pretty}
+.chiffre .v{font-family:var(--serif);font-size:44px;line-height:1;font-weight:500}
+.chiffre .v small{font-size:20px;color:var(--encre2);margin-left:4px}
+.chiffre .s{font-size:13px;color:var(--encre2);margin-top:4px}
+.duo{display:flex;gap:26px}
+.duo .chiffre .v{font-size:38px}
+.h{color:var(--homme)}.f{color:var(--femme)}
+/* pastilles */
+.pastilles{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.pastille{border:1px solid var(--trait);background:var(--carte);border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pastille:hover{border-color:var(--encre2)}
+.pastille.on{background:var(--encre);color:var(--papier);border-color:var(--encre)}
+.pastille i{width:9px;height:9px;border-radius:50%;display:block}
+/* listes */
+.liste{list-style:none;margin:0;padding:0}
+.liste li{display:flex;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px dotted var(--trait);font-size:14px}
+.liste li .r{margin-left:auto;color:var(--encre2);font-size:13px;white-space:nowrap}
+.liste li b{font-family:var(--serif);font-size:20px;font-weight:600;min-width:54px}
+a.p{text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--encre2) 40%,transparent)}
+a.p:hover{border-bottom-color:var(--encre)}
+.nuage{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;line-height:1.1}
+.nuage a{text-decoration:none;font-family:var(--serif);font-weight:600}
+.nuage a:hover{text-decoration:underline}
+/* graphiques */
+svg{display:block;overflow:visible}
+svg text{font-family:var(--sans);fill:var(--encre2);font-size:11px}
+svg .val{fill:var(--encre);font-size:11.5px}
+svg .grid{stroke:var(--trait);stroke-width:1}
+svg .axe{stroke:var(--encre2);stroke-width:1}
+.cliquable{cursor:pointer}
+#bulle{position:fixed;pointer-events:none;z-index:50;background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:7px 10px;font-size:12.5px;box-shadow:0 10px 26px rgba(0,0,0,.14);max-width:280px;opacity:0;transition:opacity .1s}
+#bulle b{font-family:var(--serif);font-size:16px;font-weight:600;display:block;line-height:1.1}
+#bulle.vis{opacity:1}
+.eventail{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:30px;align-items:start}
+.legende{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.legende div{display:flex;align-items:center;gap:8px}
+.legende i{width:12px;height:12px;border-radius:3px;display:block;flex:none}
+.frise-boite{max-height:620px;overflow:auto;border:1px solid var(--trait);border-radius:10px;background:var(--carte)}
+.gens{display:flex;flex-direction:column;gap:5px}
+.gen{display:grid;grid-template-columns:70px 1fr 120px;gap:14px;align-items:center;font-size:13px}
+.gen .barre{height:9px;background:var(--papier2);border-radius:5px;overflow:hidden}
+.gen .barre i{display:block;height:100%;background:var(--or)}
+.gen .pts{grid-column:2/4;display:flex;flex-wrap:wrap;gap:3px;margin:2px 0 8px}
+.gen .pts span{width:8px;height:8px;border-radius:50%;border:1px solid var(--trait);display:block}
+.gen .pts a{width:8px;height:8px;border-radius:50%;display:block}
+.vide{color:var(--encre2);font-style:italic}
+@media (max-width:900px){
+  .une,.tete,.eventail{grid-template-columns:1fr}.corps{margin-left:0}.g3,.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}
+  .une h1{font-size:46px}.tete{gap:4px}
+}
+</style>
+</head>
+<body>
+<div class="haut">
+  <a class="retour" href="arbre.html">← L'arbre</a>
+  <a class="retour" href="carte.html">La carte</a>
+  <a class="retour" href="cousins.html" id="lienCousins" hidden>Les cousins</a>
+  <nav id="nav"></nav>
+  <button class="th" id="bTheme" title="Mode sombre / clair"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+</div>
+<main id="main"></main>
+<div id="bulle"></div>
+<script>
+const D = /*__DONNEES__*/null;
+// Couleurs des quartiers (config.json) : variables CSS --<clé>, en mode clair et sombre
+const CFG = D.config || {};
+(function(){
+  const q = CFG.quartiers || [], st = document.createElement("style");
+  st.textContent = `:root{${q.map(x => `--${x.cle}:${x.couleur}`).join(";")}}:root[data-theme=dark]{${q.map(x => `--${x.cle}:${x.couleur_sombre || x.couleur}`).join(";")}}`;
+  document.head.appendChild(st);
+})();
+if((D.stats || {}).cousins) document.getElementById("lienCousins").hidden = false;
+document.title = [CFG.titre_almanach || "Almanach de la famille", CFG.nom_famille].filter(Boolean).join(" ");
+const P = {}, F = D.F, C = D.coords || {};
+for(const [k, p] of Object.entries(D.P)) if(!p.piste) P[k] = p;
+const R = D.racine;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = (x, d = 1) => x == null || isNaN(x) ? "—" : x.toLocaleString("fr-FR", {minimumFractionDigits:d, maximumFractionDigits:d});
+const moy = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const med = a => { if(!a.length) return null; const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m-1] + b[m]) / 2 };
+const nom = id => P[id] ? `${P[id].given} ${P[id].surname}`.trim() : "?";
+const lien = (id, txt) => `<a class="p" href="arbre.html#${id}" title="Ouvrir dans l'arbre">${esc(txt ?? nom(id))}</a>`;
+const MOISL = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const MOIS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const MO = {JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
+
+/* ---------------- dates ---------------- */
+function ev(e){
+  if(!e) return null;
+  const r = (e.raw || "").trim().toUpperCase();
+  const flou = /^(ABT|BEF|AFT|BET|CAL|EST|FROM|TO|INT)/.test(r);
+  let m = r.match(/^(\d{1,2}) ([A-Z]{3}) (\d{4})$/);
+  if(m && MO[m[2]] != null) return {an:+m[3], mois:MO[m[2]], d:new Date(+m[3], MO[m[2]], +m[1]), exact:true, flou:false, lieu:e.lieuc, plac:e.lieu};
+  m = r.match(/(?:^| )([A-Z]{3}) (\d{4})$/);
+  if(m && MO[m[1]] != null && !flou) return {an:+m[2], mois:MO[m[1]], d:new Date(+m[2], MO[m[1]], 15), exact:false, flou:false, lieu:e.lieuc, plac:e.lieu};
+  if(e.an) return {an:e.an, mois:null, d:new Date(e.an, 6, 1), exact:false, flou: flou || !!e.approx, lieu:e.lieuc, plac:e.lieu};
+  return e.lieuc ? {an:null, lieu:e.lieuc, plac:e.lieu} : null;
+}
+const NA = {}, DE = {};
+for(const id in P){
+  const p = P[id];
+  NA[id] = ev(p.birt) || ev((p.evts || []).find(e => /Bapt/i.test(e.type)));
+  DE[id] = ev(p.deat);
+}
+function ecart(a, b){ // en années, null si imprécis
+  if(!a || !b || !a.an || !b.an) return null;
+  if(a.exact && b.exact) return (b.d - a.d) / 3.15576e10;
+  if(a.flou || b.flou) return null;
+  if(a.mois != null && b.mois != null) return (b.an - a.an) + (b.mois - a.mois) / 12;
+  return b.an - a.an;
+}
+const AGE = {};
+for(const id in P){ const x = ecart(NA[id], DE[id]); if(x != null && x >= 0 && x < 110) AGE[id] = x }
+const marr = f => ev((f.evts || []).find(e => e.type === "Mariage"));
+
+/* ---------------- ancêtres (sosa) ---------------- */
+/* Chaque case ancêtre reçoit autant de branches que la personne a de filiations :
+   2 en général, 4 pour un enfant adopté (parents adoptifs puis parents de naissance).
+   a0-a1 : part de l'éventail (0 à 1) ; s : numéro sosa (filiation de naissance seulement). */
+const NODES = [], SOSA = {}, GEN = {}, ORD = {}, NBCASES = {};
+{
+  const slots = id => {
+    const fcs = (P[id].famc || []).filter(fc => F[fc.f]).sort((a, b) => (a.pedi === "birth") - (b.pedi === "birth"));
+    if(!fcs.length) return [{id:null, bio:true}, {id:null, bio:true}];
+    return fcs.flatMap(fc => { const f = F[fc.f], bio = fc.pedi === "birth" || fcs.length === 1;
+      return [{id: f.husb && P[f.husb] ? f.husb : null, bio}, {id: f.wife && P[f.wife] ? f.wife : null, bio}] });
+  };
+  const walk = (id, g, a0, a1, s) => {
+    if(g > 0) NODES.push({id, g, a0, a1, s});
+    if(g >= 13) return;
+    const sl = id ? slots(id) : [{id:null, bio:true}, {id:null, bio:true}], pas = (a1 - a0) / sl.length;
+    sl.forEach((x, k) => walk(x.id, g + 1, a0 + k * pas, a0 + (k + 1) * pas, s && x.bio ? 2 * s + (k % 2) : null));
+  };
+  walk(R, 0, 0, 1, 1);
+  for(const n of NODES){ if(!n.id) continue;
+    NBCASES[n.id] = (NBCASES[n.id] || 0) + 1;
+    if(GEN[n.id] == null || n.g < GEN[n.id]) GEN[n.id] = n.g;
+    const o = n.g + n.a0; if(ORD[n.id] == null || o < ORD[n.id]) ORD[n.id] = o;
+    if(n.s) (SOSA[n.id] ||= []).push(n.s);
+  }
+}
+const ANC = new Set(Object.keys(GEN).filter(i => i !== R));
+const GMAX = Math.max(...NODES.filter(n => n.id).map(n => n.g));
+const PARGEN = {}; for(const n of NODES) (PARGEN[n.g] ||= []).push(n);
+for(const g in PARGEN) PARGEN[g].sort((a, b) => a.a0 - b.a0);
+const IMPLEXE = Object.entries(NBCASES).filter(([i, c]) => c > 1);
+const caseTxt = n => n.s ? ` · sosa ${n.s}` : " · branche adoptive";
+
+/* ---------------- familles ---------------- */
+const FAMS = Object.values(F).filter(f => !f.piste);
+function enfantsDates(f){ return f.chil.filter(c => P[c] && NA[c]?.an).map(c => ({id:c, n:NA[c]})).sort((a, b) => a.n.d - b.n.d) }
+
+/* ---------------- catégories ---------------- */
+function metierCat(v){
+  const s = (v || "").toLowerCase();
+  if(/file|tiss|mulquin|passement|dentel|couturi|lingère|tricot|bobin|peign|textile|filat|teintur|fileur|tisserand|batt?eu?r? de lin|linge/.test(s)) return "Textile";
+  if(/cultiv|laboureur|ménager\b|fermier|berger|valet de charrue|manouvri|journali|jardin|faucheur|moissonn|herbag/.test(s)) return "Terre et journée";
+  if(/min(eur|e)|houill|fondeur|forge|lamin|métallur|usin|ajust|mécan|chauff|ouvrier|verrier|brass|teint/.test(s)) return "Mine et industrie";
+  if(/cordonn|sabot|menuis|charpent|maçon|couvreur|maréchal|charron|bourrel|tonnel|tailleur|boulang|boucher|meunier|serrur|peintre|plafonn|horlog|modeleur|bûcheron|scieur|vannier|marbr/.test(s)) return "Artisanat";
+  if(/march|commer|cabaret|épici|aubergiste|négoc|colport|employ|comptab|facteur|instituteur|clerc|garde|douan|soldat|militaire|gendarme|domestique|servante|cocher|voitur|rentier|propriét/.test(s)) return "Commerce et services";
+  if(/ménagère|sans profession|sans état/.test(s)) return "Foyer";
+  return "Autre";
+}
+const CATS = ["Textile","Terre et journée","Mine et industrie","Artisanat","Commerce et services","Foyer","Autre"];
+const coulCat = i => `var(--c${i + 1})`;
+
+/* ---------------- bulle ---------------- */
+const bulle = document.getElementById("bulle");
+function montrerBulle(e, html){ bulle.innerHTML = html; bulle.classList.add("vis"); placerBulle(e) }
+function placerBulle(e){ const w = bulle.offsetWidth, h = bulle.offsetHeight; bulle.style.left = Math.min(innerWidth - w - 10, e.clientX + 14) + "px"; bulle.style.top = Math.min(innerHeight - h - 10, e.clientY + 14) + "px" }
+document.addEventListener("mousemove", e => { if(bulle.classList.contains("vis")) placerBulle(e) });
+function brancherBulles(racine){
+  racine.querySelectorAll("[data-b]").forEach(el => {
+    el.addEventListener("mouseenter", e => montrerBulle(e, el.dataset.b));
+    el.addEventListener("mouseleave", () => bulle.classList.remove("vis"));
+    if(el.dataset.id) el.addEventListener("click", () => location.href = "arbre.html#" + el.dataset.id);
+  });
+}
+const vieTxt = id => { const b = NA[id]?.an, d = DE[id]?.an; return `${b || "?"} – ${d || (b && b > 1925 ? "" : "?")}` };
+const bulleP = (id, extra = "") => esc(`<b>${esc(nom(id))}</b>${vieTxt(id)}${NA[id]?.lieu ? " · ° " + esc(NA[id].lieu) : ""}${AGE[id] != null ? ` · ${Math.floor(AGE[id])} ans` : ""}${extra}`);
+
+/* ---------------- graphiques génériques ---------------- */
+// barres horizontales : [{lab, v, c, id?, b?}]
+function barresH(data, {w = 440, lh = 22, max, unite = "", labW = 150} = {}){
+  const m = max || Math.max(...data.map(d => d.v), 1);
+  const H = data.length * lh;
+  return `<svg viewBox="0 0 ${w} ${H}" width="100%" style="max-width:${w}px">${data.map((d, i) => {
+    const bw = (w - labW - 46) * d.v / m, y = i * lh;
+    return `<g ${d.b ? `data-b="${d.b}"` : ""} ${d.id ? `data-id="${d.id}" class="cliquable"` : ""}><text x="${labW - 8}" y="${y + lh/2 + 4}" text-anchor="end" style="fill:var(--encre);font-size:12.5px">${esc(d.lab)}</text>
+      <rect x="${labW}" y="${y + 4}" width="${Math.max(1, bw)}" height="${lh - 9}" rx="2" fill="${d.c || "var(--or)"}"/>
+      <text class="val" x="${labW + bw + 6}" y="${y + lh/2 + 4}">${d.t ?? d.v}${unite}</text></g>`}).join("")}</svg>`;
+}
+// colonnes : [{lab, v, c, b}]
+function colonnes(data, {w = 440, h = 150, max, valeurs = true, pasLab = 1} = {}){
+  const m = max || Math.max(...data.map(d => d.v), 1);
+  const bw = w / data.length;
+  return `<svg viewBox="0 -14 ${w} ${h + 34}" width="100%" style="max-width:${w}px">
+    <line class="axe" x1="0" x2="${w}" y1="${h}" y2="${h}"/>
+    ${data.map((d, i) => { const bh = h * d.v / m, x = i * bw;
+      return `<g ${d.b ? `data-b="${d.b}"` : ""}><rect x="${x + bw*.14}" y="${h - bh}" width="${bw*.72}" height="${bh}" rx="1.5" fill="${d.c || "var(--or)"}"/>
+      ${valeurs && d.v ? `<text class="val" x="${x + bw/2}" y="${h - bh - 4}" text-anchor="middle">${d.t ?? d.v}</text>` : ""}
+      ${i % pasLab === 0 ? `<text x="${x + bw/2}" y="${h + 15}" text-anchor="middle">${esc(d.lab)}</text>` : ""}</g>`}).join("")}
+  </svg>`;
+}
+// histogramme comparé hommes / femmes (barres côte à côte)
+function histoHF(vH, vF, {de, a, pas, w = 520, h = 150, suffixe = ""}){
+  const nb = Math.ceil((a - de) / pas), cH = Array(nb).fill(0), cF = Array(nb).fill(0);
+  vH.forEach(x => { const k = Math.floor((x - de) / pas); if(k >= 0 && k < nb) cH[k]++ });
+  vF.forEach(x => { const k = Math.floor((x - de) / pas); if(k >= 0 && k < nb) cF[k]++ });
+  const m = Math.max(...cH, ...cF, 1), bw = w / nb;
+  return `<svg viewBox="0 -14 ${w} ${h + 34}" width="100%" style="max-width:${w}px">
+    <line class="axe" x1="0" x2="${w}" y1="${h}" y2="${h}"/>
+    ${cH.map((v, i) => { const x = i * bw, lab = `${de + i*pas}–${de + (i+1)*pas - 1}${suffixe}`;
+      return `<g data-b="${esc(`<b>${lab}</b>${v} homme${v>1?"s":""} · ${cF[i]} femme${cF[i]>1?"s":""}`)}">
+        <rect x="${x + bw*.1}" y="${h - h*v/m}" width="${bw*.39}" height="${h*v/m}" fill="var(--homme)" rx="1"/>
+        <rect x="${x + bw*.51}" y="${h - h*cF[i]/m}" width="${bw*.39}" height="${h*cF[i]/m}" fill="var(--femme)" rx="1"/>
+        <rect x="${x}" y="0" width="${bw}" height="${h}" fill="transparent"/>
+        ${i % Math.max(1, Math.round(nb/10)) === 0 ? `<text x="${x}" y="${h + 15}">${de + i*pas}</text>` : ""}</g>`}).join("")}
+  </svg>`;
+}
+const legHF = `<div class="pastilles" style="margin:6px 0 0"><span class="pastille"><i style="background:var(--homme)"></i>hommes</span><span class="pastille"><i style="background:var(--femme)"></i>femmes</span></div>`;
+
+/* ---------------- sections ---------------- */
+const SECTIONS = [];
+function section(id, titre, lede, corps, apres){ SECTIONS.push({id, titre, lede, corps, apres}) }
+const sexe = id => P[id].sex === "M" ? "M" : P[id].sex === "F" ? "F" : "?";
+
+/* ===== 0. À la une ===== */
+const communes = new Set(Object.values(NA).filter(x => x?.lieu).map(x => x.lieu));
+const plusAncien = [...ANC].filter(i => NA[i]?.an).sort((a, b) => NA[a].an - NA[b].an)[0];
+const nbDocs = (() => { const s = new Set(); const add = o => (o || []).forEach(x => s.add(x.file));
+  for(const p of Object.values(P)){ add(p.objs); [p.birt, p.deat, ...(p.evts || [])].forEach(e => e && add(e.objs)) }
+  for(const f of FAMS) (f.evts || []).forEach(e => add(e.objs)); return s.size })();
+
+/* ===== 1. Éventail ===== */
+const MODES = {
+  lig:   {nom:"Lignée"},
+  siecle:{nom:"Siècle de naissance"},
+  age:   {nom:"Âge au décès"},
+  metier:{nom:"Métier"},
+  lieu:  {nom:"Commune"},
+  doc:   {nom:"Documentation"},
+};
+const topLieux = (() => { const c = {}; ANC.forEach(i => { const l = NA[i]?.lieu; if(l) c[l] = (c[l] || 0) + 1 }); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 7).map(x => x[0]) })();
+const sources = id => { const p = P[id]; return (p.src || []).length + [p.birt, p.deat].filter(Boolean).reduce((s, e) => s + (e.src || []).length + (e.objs || []).length, 0) };
+function couleur(id, mode){
+  const p = P[id];
+  if(mode === "lig") return `var(--${p.lig || "autre"})`;
+  if(mode === "siecle"){ const a = NA[id]?.an; if(!a) return null; const k = Math.min(4, Math.max(0, Math.floor((a - 1650) / 50))); return ["#6b4f2a","#8a6a35","#a8822e","#7c8a52","#4f7a6b"].map((c, i) => `color-mix(in srgb, ${c} ${100}%, transparent)`)[k] }
+  if(mode === "age"){ const a = AGE[id]; if(a == null) return null; return a < 15 ? "var(--c4)" : a < 45 ? "var(--cp-bas)" : a < 70 ? "var(--cp-moy)" : "var(--cp-haut)" }
+  if(mode === "metier"){ const o = (p.occu || [])[0]?.val; if(!o) return null; return coulCat(CATS.indexOf(metierCat(o))) }
+  if(mode === "lieu"){ const l = NA[id]?.lieu; if(!l) return null; const k = topLieux.indexOf(l); return k < 0 ? "var(--c8)" : coulCat(k) }
+  if(mode === "doc"){ const s = (NA[id]?.exact ? 1 : 0) + (DE[id]?.an ? 1 : 0) + (sources(id) ? 1 : 0); return `color-mix(in srgb, var(--or) ${[18, 45, 72, 100][s]}%, var(--papier2))` }
+}
+function legende(mode){
+  const L = {
+    lig: (CFG.quartiers || []).map(q => [`var(--${q.cle})`, q.nom]),
+    siecle: [["#6b4f2a","avant 1700"],["#8a6a35","1700–1749"],["#a8822e","1750–1799"],["#7c8a52","1800–1849"],["#4f7a6b","après 1850"]],
+    age: [["var(--c4)","mort avant 15 ans"],["var(--cp-bas)","15 à 44 ans"],["var(--cp-moy)","45 à 69 ans"],["var(--cp-haut)","70 ans et plus"]],
+    metier: CATS.map((c, i) => [coulCat(i), c]),
+    lieu: [...topLieux.map((l, i) => [coulCat(i), l]), ["var(--c8)","autres communes"]],
+    doc: [0,1,2,3].map(s => [`color-mix(in srgb, var(--or) ${[18,45,72,100][s]}%, var(--papier2))`, ["ni date exacte, ni décès, ni source","un des trois","deux des trois","naissance exacte, décès et source"][s]]),
+  }[mode];
+  return L.map(([c, t]) => `<div><i style="background:${c}"></i>${esc(t)}</div>`).join("") + `<div><i style="background:var(--papier2);border:1px dashed var(--trait)"></i>inconnu ou non renseigné</div>`;
+}
+function eventail(mode){
+  const G = Math.min(GMAX, 10), S = 640, cx = S/2, cy = S/2;
+  const anneaux = [0, 44]; for(let g = 1; g <= G; g++) anneaux.push(anneaux[g] + (g <= 3 ? 46 : g <= 5 ? 36 : g <= 7 ? 26 : 18));
+  const k = (S/2 - 4) / anneaux[G + 1]; const r = anneaux.map(x => x * k);
+  const arc = (r0, r1, a0, a1) => { const p = (rr, a) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)], g = a1 - a0 > Math.PI ? 1 : 0;
+    const [x0, y0] = p(r1, a0), [x1, y1] = p(r1, a1), [x2, y2] = p(r0, a1), [x3, y3] = p(r0, a0);
+    return `M${x0},${y0} A${r1},${r1} 0 ${g} 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${g} 0 ${x3},${y3}Z` };
+  let out = "";
+  for(const nd of NODES){
+    if(nd.g > G) continue;
+    const g = nd.g, id = nd.id, a0 = -Math.PI/2 + nd.a0 * 2 * Math.PI, a1 = -Math.PI/2 + nd.a1 * 2 * Math.PI;
+    {
+      const c = id ? couleur(id, mode) : null;
+      const fill = id ? (c || "var(--papier2)") : "transparent";
+      const dash = id ? "" : `stroke-dasharray="2 2"`;
+      out += `<path d="${arc(r[g], r[g+1], a0, a1)}" fill="${fill}" stroke="var(--papier)" stroke-width="${g > 7 ? .4 : 1}" ${dash} ${id ? `class="cliquable" data-id="${id}" data-b="${bulleP(id, caseTxt(nd))}"` : `style="stroke:var(--trait)"`}/>`;
+      if(id && g <= 4){
+        const am = (a0 + a1) / 2, rm = (r[g] + r[g+1]) / 2, deg = am * 180 / Math.PI;
+        const tourne = g <= 2 ? deg + 90 : deg, inv = g <= 2 ? (Math.cos(am) * 0 + (Math.sin(am) > 0 ? 180 : 0)) : (Math.cos(am) < 0 ? 180 : 0);
+        const txt = g <= 2 ? P[id].surname : P[id].surname;
+        out += `<text x="${cx + rm * Math.cos(am)}" y="${cy + rm * Math.sin(am)}" transform="rotate(${tourne + inv} ${cx + rm * Math.cos(am)} ${cy + rm * Math.sin(am)})" text-anchor="middle" dominant-baseline="middle" style="fill:#fff;font-size:${g <= 2 ? 12 : g === 3 ? 10 : 8.5}px;font-weight:600;pointer-events:none;letter-spacing:.3px">${esc(txt.length > 13 ? txt.slice(0, 12) + "…" : txt)}</text>`;
+      }
+    }
+  }
+  out += `<circle cx="${cx}" cy="${cy}" r="${r[1]}" fill="var(--carte)" stroke="var(--trait)" data-id="${R}" data-b="${bulleP(R)}" class="cliquable"/>
+    <text x="${cx}" y="${cy - 4}" text-anchor="middle" style="font-family:var(--serif);font-size:15px;fill:var(--encre);font-weight:600">${esc(P[R].given.split(" ")[0])}</text>
+    <text x="${cx}" y="${cy + 12}" text-anchor="middle" style="font-size:10px;letter-spacing:.8px">${esc(P[R].surname)}</text>`;
+  return `<svg viewBox="0 0 ${S} ${S}" width="100%" style="max-width:${S}px">${out}</svg>`;
+}
+
+/* ===== 2. Complétude ===== */
+function completude(){
+  let h = "";
+  for(let g = 1; g <= GMAX; g++){
+    const L = PARGEN[g] || [], tot = L.length; let n = 0; const pts = [];
+    for(const nd of L){ const id = nd.id; if(id){ n++; if(g <= 8) pts.push(`<a href="arbre.html#${id}" style="background:var(--${P[id].lig || "autre"})" data-b="${bulleP(id, caseTxt(nd))}"></a>`) } else if(g <= 8) pts.push(`<span></span>`) }
+    const pc = 100 * n / tot;
+    h += `<div class="gen"><div><b style="font-family:var(--serif);font-size:18px">G${g}</b></div><div class="barre"><i style="width:${Math.max(pc, .5)}%"></i></div><div>${n} / ${tot.toLocaleString("fr-FR")} · <b>${fmt(pc, pc < 10 ? 1 : 0)} %</b></div>${g <= 8 ? `<div class="pts">${pts.join("")}</div>` : ""}</div>`;
+  }
+  return `<div class="gens">${h}</div>`;
+}
+const branchesOuvertes = [...ANC].filter(i => !(P[i].famc || []).length).map(i => ({id:i, s:ORD[i]})).sort((a, b) => a.s - b.s);
+
+/* ===== 3. Frise ===== */
+const EVTS = [[1789, 1799, "Révolution"],[1803, 1815, "Guerres de l'Empire"],[1832, 1832, "Choléra"],[1849, 1849, "Choléra"],[1866, 1866, "Choléra"],[1870, 1871, "Guerre de 1870"],[1914, 1918, "Grande Guerre"],[1939, 1945, "Seconde Guerre"]];
+function frise(){
+  const liste = [...ANC].filter(i => NA[i]?.an).sort((a, b) => ORD[a] - ORD[b] || NA[a].an - NA[b].an);
+  const parGen = {}; liste.forEach(i => (parGen[GEN[i]] ||= []).push(i));
+  for(const g in parGen) parGen[g].sort((a, b) => NA[a].an - NA[b].an);
+  const A0 = Math.floor(Math.min(...liste.map(i => NA[i].an)) / 25) * 25, A1 = 2030, W = 1060, L0 = 60;
+  const x = a => L0 + (a - A0) * (W - L0 - 10) / (A1 - A0);
+  const lh = 7; let y = 34, rows = "", heads = "";
+  for(const g of Object.keys(parGen).map(Number).sort((a, b) => a - b)){
+    heads += `<text x="4" y="${y + 9}" style="font-family:var(--serif);font-style:italic;font-size:14px;fill:var(--encre)">G${g}</text>`;
+    for(const i of parGen[g]){
+      const b = NA[i].an, d = DE[i]?.an; const fin = d || Math.min(b + 40, 2025);
+      rows += `<rect x="${x(b)}" y="${y}" width="${Math.max(2, x(fin) - x(b))}" height="${lh - 2}" rx="2" fill="var(--${P[i].lig || "autre"})" ${d ? "" : `fill-opacity=".28"`} class="cliquable" data-id="${i}" data-b="${bulleP(i, d ? "" : " · décès inconnu")}"/>`;
+      y += lh;
+    }
+    y += 10;
+  }
+  let fond = "";
+  for(let a = Math.ceil(A0 / 50) * 50; a <= 2025; a += 50) fond += `<line class="grid" x1="${x(a)}" x2="${x(a)}" y1="22" y2="${y}"/><text x="${x(a)}" y="14" text-anchor="middle" style="fill:var(--encre)">${a}</text>`;
+  EVTS.forEach(([a, b, t]) => { if(a < A0) return; fond += `<rect x="${x(a)}" y="22" width="${Math.max(2, x(b + 1) - x(a))}" height="${y - 22}" fill="var(--or)" opacity=".12"/><text x="${x(a) + 3}" y="${y + 14}" style="font-size:10px" transform="rotate(-40 ${x(a) + 3} ${y + 14})" text-anchor="end">${t}</text>` });
+  return `<svg viewBox="0 0 ${W} ${y + 70}" width="${W}" style="min-width:${W}px">${fond}${heads}${rows}</svg>`;
+}
+
+/* ===== 4. Longévité ===== */
+function pyramide(pop){
+  const B = [[0,1,"< 1 an"],[1,5,"1–4"],[5,15,"5–14"],[15,30,"15–29"],[30,45,"30–44"],[45,60,"45–59"],[60,70,"60–69"],[70,80,"70–79"],[80,90,"80–89"],[90,120,"90 et +"]];
+  const cH = B.map(() => 0), cF = B.map(() => 0);
+  pop.forEach(i => { const a = AGE[i]; if(a == null) return; const k = B.findIndex(([d, f]) => a >= d && a < f); if(k < 0) return; if(sexe(i) === "M") cH[k]++; else if(sexe(i) === "F") cF[k]++ });
+  const m = Math.max(...cH, ...cF, 1), W = 520, mid = W / 2, lh = 22, half = mid - 50;
+  return `<svg viewBox="0 0 ${W} ${B.length * lh + 20}" width="100%" style="max-width:${W}px">
+   <text x="${mid - 50}" y="10" text-anchor="end" style="fill:var(--homme);font-weight:600">hommes</text><text x="${mid + 50}" y="10" style="fill:var(--femme);font-weight:600">femmes</text>
+   ${B.map(([d, f, t], k) => { const y = 18 + (B.length - 1 - k) * lh, wh = half * cH[k] / m, wf = half * cF[k] / m;
+     return `<g data-b="${esc(`<b>${t}${k > 1 ? " ans" : ""}</b>${cH[k]} homme(s) · ${cF[k]} femme(s)`)}"><rect x="${mid - 45 - wh}" y="${y + 3}" width="${wh}" height="${lh - 7}" fill="var(--homme)" rx="1.5"/>
+       <rect x="${mid + 45}" y="${y + 3}" width="${wf}" height="${lh - 7}" fill="var(--femme)" rx="1.5"/>
+       <text x="${mid}" y="${y + lh/2 + 4}" text-anchor="middle" style="fill:var(--encre)">${t}</text>
+       ${cH[k] ? `<text class="val" x="${mid - 49 - wh}" y="${y + lh/2 + 4}" text-anchor="end">${cH[k]}</text>` : ""}${cF[k] ? `<text class="val" x="${mid + 49 + wf}" y="${y + lh/2 + 4}">${cF[k]}</text>` : ""}</g>`}).join("")}
+  </svg>`;
+}
+function courbeCohortes(adultes){
+  const coh = {}; for(const i in AGE){ const a = NA[i].an, s = sexe(i); if(s === "?" || (adultes && AGE[i] < 15)) continue; const k = Math.floor(a / 50) * 50; ((coh[k] ||= {M:[], F:[]})[s]).push(AGE[i]) }
+  const ks = Object.keys(coh).map(Number).sort((a, b) => a - b).filter(k => coh[k].M.length + coh[k].F.length >= 3);
+  const W = 520, H = 190, x = i => 30 + i * (W - 60) / Math.max(1, ks.length - 1), y = v => H - v * H / 90;
+  const ligne = s => ks.map((k, i) => coh[k][s].length ? [x(i), y(moy(coh[k][s])), coh[k][s].length, moy(coh[k][s]), k] : null).filter(Boolean);
+  const trace = (pts, c) => `<path d="${pts.map((p, i) => (i ? "L" : "M") + p[0] + "," + p[1]).join("")}" fill="none" stroke="${c}" stroke-width="2.2"/>` + pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${3 + Math.sqrt(p[2])}" fill="${c}" fill-opacity=".85" stroke="var(--papier)" data-b="${esc(`<b>nés ${p[4]}–${p[4] + 49}</b>${fmt(p[3])} ans en moyenne · ${p[2]} personne(s)`)}"/>`).join("");
+  return `<svg viewBox="0 -10 ${W} ${H + 40}" width="100%" style="max-width:${W}px">${[0, 30, 60, 90].map(v => `<line class="grid" x1="20" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}"/><text x="0" y="${y(v) + 4}">${v}</text>`).join("")}
+    ${ks.map((k, i) => `<text x="${x(i)}" y="${H + 18}" text-anchor="middle">${k}</text>`).join("")}${trace(ligne("M"), "var(--homme)")}${trace(ligne("F"), "var(--femme)")}</svg>`;
+}
+
+/* ===== calculs couples ===== */
+const ageMar = {M:[], F:[]}, ageMarL = [], ageEnf1 = {M:[], F:[]}, ageEnfDer = [], ecarts = [], nbEnf = [], interv = [], moisMar = Array(12).fill(0), avant = [], concus = [], jumeaux = [], unions = [];
+for(const f of FAMS){
+  const m = marr(f), ch = enfantsDates(f);
+  for(const [r, s] of [["husb","M"],["wife","F"]]){
+    const p = f[r]; if(!p || !P[p]) continue;
+    const a = ecart(NA[p], m); if(a != null && a > 12 && a < 80){ ageMar[s].push(a); ageMarL.push({id:p, a, s}) }
+    if(ch.length){ const a1 = ecart(NA[p], ch[0].n); if(a1 != null && a1 > 12 && a1 < 70) ageEnf1[s].push(a1);
+      if(s === "F"){ const a2 = ecart(NA[p], ch[ch.length - 1].n); if(a2 != null && a2 > 12 && a2 < 56) ageEnfDer.push({id:p, a:a2}) } }
+  }
+  if(f.husb && f.wife && P[f.husb] && P[f.wife]){ const e = ecart(NA[f.wife], NA[f.husb]); if(e != null) ecarts.push(-e) }
+  if(m?.mois != null) moisMar[m.mois]++;
+  if(f.chil.filter(c => P[c]).length) nbEnf.push({f, n:f.chil.filter(c => P[c]).length});
+  for(let i = 1; i < ch.length; i++){ const e = ecart(ch[i-1].n, ch[i].n); if(e != null && e > .02) interv.push(e * 12); if(ch[i-1].n.exact && ch[i].n.exact && Math.abs(ch[i].n.d - ch[i-1].n.d) < 2 * 864e5) jumeaux.push([ch[i-1].id, ch[i].id]) }
+  if(m && ch.length){ const e = ecart(m, ch[0].n); if(e != null){ if(e < 0) avant.push({f, id:ch[0].id, e}); else if(e < 8/12) concus.push({f, id:ch[0].id, e}) } }
+  if(m && f.husb && f.wife){ const fins = [DE[f.husb], DE[f.wife]].filter(x => x?.an); if(fins.length === 2){ const fin = fins.sort((a, b) => a.d - b.d)[0]; const e = ecart(m, fin); if(e != null && e >= 0) unions.push({f, e}) } }
+}
+const remaries = Object.keys(P).filter(i => (P[i].fams || []).filter(x => F[x] && !F[x].piste).length > 1);
+
+/* ===== saisons ===== */
+const moisN = Array(12).fill(0), moisD = Array(12).fill(0), moisC = Array(12).fill(0);
+for(const i in P){ if(NA[i]?.mois != null){ moisN[NA[i].mois]++; moisC[(NA[i].mois + 3) % 12]++ } if(DE[i]?.mois != null) moisD[DE[i].mois]++ }
+
+/* ===== mortalité ===== */
+const enfantsMorts = Object.keys(AGE).filter(i => AGE[i] < 5).sort((a, b) => NA[a].an - NA[b].an);
+const morts1 = Object.keys(AGE).filter(i => AGE[i] < 1).length;
+const fratriesConnues = FAMS.filter(f => f.chil.filter(c => P[c]).length >= 3);
+const mortParSiecle = {}; for(const f of fratriesConnues) for(const c of f.chil){ if(!P[c] || !NA[c]?.an) continue; const s = Math.floor(NA[c].an / 100); (mortParSiecle[s] ||= {n:0, m:0}).n++; if(AGE[c] != null && AGE[c] < 5) mortParSiecle[s].m++ }
+
+/* ===== prénoms ===== */
+const premier = id => (P[id].given || "").split(/[\s-]/)[0];
+const comptePrenoms = s => { const c = {}; for(const i in P) if(sexe(i) === s && P[i].given) c[premier(i)] = (c[premier(i)] || 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1]) };
+const prenomsSiecle = {}; for(const i in P){ const a = NA[i]?.an; if(!a || !P[i].given) continue; const s = Math.floor(a / 100) + 1; ((prenomsSiecle[s] ||= {M:{}, F:{}})[sexe(i)] ||= {})[premier(i)] = ((prenomsSiecle[s][sexe(i)] || {})[premier(i)] || 0) + 1 }
+let transm = 0, transmN = 0;
+for(const f of FAMS) for(const c of f.chil){ if(!P[c] || !P[c].given) continue; const par = sexe(c) === "M" ? f.husb : f.wife; if(!par || !P[par]?.given) continue; transmN++; const pc = P[c].given.toLowerCase().split(/[\s-]+/), pp = P[par].given.toLowerCase().split(/[\s-]+/); if(pc.some(x => x.length > 2 && x !== "marie" && x !== "joseph" && pp.includes(x))) transm++ }
+const composes = {}; for(const i in P){ const a = NA[i]?.an; if(!a || !P[i].given) continue; const s = Math.floor(a / 50) * 50; (composes[s] ||= {n:0, c:0}).n++; if(/[\s-]/.test(P[i].given.trim())) composes[s].c++ }
+
+/* ===== métiers ===== */
+const metiers = {}, catSiecle = {};
+for(const i in P) for(const o of P[i].occu || []){
+  const v = o.val.toLowerCase().replace(/\s*\(.*\)/, "").trim(); if(!v) continue;
+  metiers[v] = (metiers[v] || 0) + 1;
+  const a = NA[i]?.an || (o.date && +(o.date.match(/\d{4}/) || [])[0] - 30); if(!a) continue;
+  const s = Math.floor(a / 50) * 50; ((catSiecle[s] ||= {})[metierCat(v)] = ((catSiecle[s] || {})[metierCat(v)] || 0) + 1);
+}
+
+/* ===== lieux ===== */
+const coord = e => e?.plac && C[e.plac];
+const km = (a, b) => { const R0 = 6371, t = Math.PI / 180, dl = (b[1] - a[1]) * t, dg = (b[0] - a[0]) * t; const h = Math.sin(dl/2)**2 + Math.cos(a[1]*t) * Math.cos(b[1]*t) * Math.sin(dg/2)**2; return 2 * R0 * Math.asin(Math.sqrt(h)) };
+const mob = [];
+for(const i of [...ANC, R]){
+  const fc = (P[i].famc || [])[0], f = fc && F[fc.f]; if(!f) continue;
+  for(const par of [f.husb, f.wife]){ if(!par || !P[par]) continue; const a = coord(NA[i]), b = coord(NA[par]); if(a && b) mob.push({id:i, par, d:km(a, b), an:NA[i].an}) }
+}
+const endog = FAMS.filter(f => f.husb && f.wife && P[f.husb] && P[f.wife] && NA[f.husb]?.lieu && NA[f.wife]?.lieu);
+const endogMeme = endog.filter(f => NA[f.husb].lieu === NA[f.wife].lieu);
+const lieuxAnc = {}; for(const i of ANC){ const l = NA[i]?.lieu; if(l) (lieuxAnc[l] ||= []).push(i) }
+function constellation(){
+  const tous = Object.entries(lieuxAnc).map(([l, ids]) => ({l, ids, c:coord(NA[ids[0]])})).filter(x => x.c);
+  const dedans = c => c[0] > 2.9 && c[0] < 4.3 && c[1] > 49.9 && c[1] < 50.75;
+  const pts = tous.filter(p => dedans(p.c)), hors = tous.filter(p => !dedans(p.c));
+  if(pts.length < 2) return "";
+  const xs = pts.map(p => p.c[0]), ys = pts.map(p => p.c[1]);
+  const x0 = Math.min(...xs) - .05, x1 = Math.max(...xs) + .05, y0 = Math.min(...ys) - .03, y1 = Math.max(...ys) + .03;
+  const W = 520, H = W * (y1 - y0) / ((x1 - x0) * Math.cos(50.3 * Math.PI / 180));
+  const X = v => (v - x0) / (x1 - x0) * W, Y = v => (y1 - v) / (y1 - y0) * H;
+  const tri = [...pts].sort((a, b) => b.ids.length - a.ids.length);
+  return `<svg viewBox="-10 -10 ${W + 20} ${H + 20}" width="100%" style="max-width:${W}px;background:var(--carte);border:1px solid var(--trait);border-radius:10px">
+    ${tri.map((p, k) => `<circle cx="${X(p.c[0])}" cy="${Y(p.c[1])}" r="${3 + 2.2 * Math.sqrt(p.ids.length)}" fill="var(--${P[p.ids[0]].lig || "autre"})" fill-opacity=".7" stroke="var(--papier)" data-b="${esc(`<b>${esc(p.l)}</b>${p.ids.length} ancêtre(s) né(s) ici`)}"/>`).join("")}
+    ${tri.slice(0, 9).map(p => `<text x="${X(p.c[0]) + 6 + 2.2 * Math.sqrt(p.ids.length)}" y="${Y(p.c[1]) + 4}" style="fill:var(--encre);font-size:11px">${esc(p.l.replace(/ \(.*\)/, ""))}</text>`).join("")}
+  </svg>${hors.length ? `<div class="note">Hors du cadre : ${hors.map(p => `${esc(p.l)} (${p.ids.length})`).join(", ")}.</div>` : ""}`;
+}
+
+/* ===== patronymes ===== */
+const patros = {}; for(const i of ANC){ const s = (P[i].surname || "").toUpperCase(); if(s && s !== "?") (patros[s] ||= []).push(i) }
+
+/* ===== records ===== */
+const doyens = Object.keys(AGE).sort((a, b) => AGE[b] - AGE[a]);
+const docsDe = id => { const s = new Set(); const p = P[id]; const add = o => (o || []).forEach(x => s.add(x.file)); add(p.objs); [p.birt, p.deat, ...(p.evts || [])].forEach(e => e && add(e.objs)); (p.fams || []).forEach(fid => F[fid] && (F[fid].evts || []).forEach(e => add(e.objs))); return s.size };
+const plusDoc = Object.keys(P).map(i => [i, docsDe(i)]).sort((a, b) => b[1] - a[1]);
+
+/* ================================================================ RENDU */
+const hommes = Object.keys(AGE).filter(i => sexe(i) === "M"), femmes = Object.keys(AGE).filter(i => sexe(i) === "F");
+const hA = hommes.filter(i => ANC.has(i)), fA = femmes.filter(i => ANC.has(i));
+const adulte = l => l.filter(i => AGE[i] >= 15).map(i => AGE[i]);
+const gainF = moy(adulte(femmes)) - moy(adulte(hommes));
+
+section("une", null, null, () => `
+  <div class="une">
+    <div><h1>${esc(CFG.titre_almanach || "Almanach de la famille")}${CFG.nom_famille ? ` <em>${esc(CFG.nom_famille)}</em>` : ""}</h1>
+      <p>Ce que racontent ensemble les ${Object.keys(P).length} personnes de l'arbre : combien de temps on vivait, à quel âge on se mariait, quels métiers on exerçait et d'où l'on venait. Chaque nom renvoie à sa carte dans l'arbre.</p></div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">Personnes</div><div class="v">${Object.keys(P).length}</div><div class="s">dont ${ANC.size} ancêtres directs</div></div>
+      <div class="kpi"><div class="l">Générations</div><div class="v">${GMAX + 1}</div><div class="s">depuis ${NA[plusAncien]?.an || "?"}</div></div>
+      <div class="kpi"><div class="l">Familles</div><div class="v">${FAMS.length}</div><div class="s">${Object.values(F).filter(f => f.chil.length > 1).length} fratries de plus d'un enfant</div></div>
+      <div class="kpi"><div class="l">Communes</div><div class="v">${communes.size}</div><div class="s">lieux de naissance distincts</div></div>
+      <div class="kpi"><div class="l">Actes numérisés</div><div class="v">${nbDocs}</div><div class="s">images d'archives liées</div></div>
+      <div class="kpi"><div class="l">Patronymes</div><div class="v">${Object.keys(patros).length}</div><div class="s">chez les ancêtres directs</div></div>
+    </div>
+  </div>`);
+
+section("eventail", "La roue des ancêtres",
+  `Chaque anneau est une génération ; chaque case un ancêtre, à sa place de <b>sosa</b>. Les cases en pointillé sont les ancêtres qu'on n'a pas encore trouvés.`,
+  () => `<div class="pastilles" id="modes">${Object.entries(MODES).map(([k, m], i) => `<button class="pastille ${i ? "" : "on"}" data-m="${k}">${m.nom}</button>`).join("")}</div>
+    <div class="eventail"><div id="roue">${eventail("lig")}</div><div><div class="legende" id="leg">${legende("lig")}</div>
+    <p class="note" style="font-size:12.5px;color:var(--encre2)">Cliquer sur une case ouvre l'ancêtre dans l'arbre.${IMPLEXE.length ? ` ${IMPLEXE.length} ancêtre(s) occupent plusieurs cases (implexe) : ${IMPLEXE.slice(0, 4).map(([i]) => lien(i)).join(", ")}.` : ""}</p></div></div>`,
+  el => { el.querySelectorAll("#modes .pastille").forEach(b => b.onclick = () => { el.querySelectorAll("#modes .pastille").forEach(x => x.classList.toggle("on", x === b)); el.querySelector("#roue").innerHTML = eventail(b.dataset.m); el.querySelector("#leg").innerHTML = legende(b.dataset.m); brancherBulles(el.querySelector("#roue")) }) });
+
+section("completude", "Ce qu'il reste à trouver",
+  (() => { const g = [4, 5, 6, 7].map(g => { const L = PARGEN[g] || []; return [g, L.filter(x => x.id).length, L.length] }); return `Jusqu'aux arrière-arrière-grands-parents, <b>${g[0][1]} sur ${g[0][2]}</b> ancêtres sont identifiés. À la septième génération, on en connaît <b>${g[3][1]} sur ${g[3][2]}</b>. ${branchesOuvertes.length} branches s'arrêtent sur un ancêtre dont les parents restent à trouver.` })(),
+  () => `<div class="grille g2" style="grid-template-columns:1.4fr 1fr"><div class="bloc"><h3>Ancêtres identifiés par génération</h3>${completude()}</div>
+    <div class="bloc"><h3>Branches ouvertes les plus proches</h3><ul class="liste">${branchesOuvertes.slice(0, 14).map(b => `<li><span style="color:var(--encre2);min-width:46px">G${GEN[b.id]}</span>${lien(b.id)}<span class="r">${vieTxt(b.id)}${NA[b.id]?.lieu ? " · " + esc(NA[b.id].lieu) : ""}</span></li>`).join("")}</ul>
+    <div class="note">Les parents de ces ancêtres sont les prochains à chercher (sosa le plus petit d'abord).</div></div></div>`);
+
+section("frise", "Les vies dans le temps",
+  `Une barre par ancêtre, de la naissance au décès, rangés par génération. Les barres pâles sont celles dont on ignore la date de décès. En fond, les guerres et les grandes épidémies de choléra en France.`,
+  () => `<div class="frise-boite">${frise()}</div>`);
+
+section("longevite", "Combien de temps vivait-on ?",
+  `Les femmes de l'arbre qui ont dépassé 15 ans vivent en moyenne <b>${fmt(moy(adulte(femmes)))} ans</b>, les hommes <b>${fmt(moy(adulte(hommes)))} ans</b>, soit ${fmt(Math.abs(gainF))} an${Math.abs(gainF) >= 2 ? "s" : ""} ${gainF >= 0 ? "de plus pour les femmes" : "de plus pour les hommes"}. Les moyennes ne portent que sur les ${Object.keys(AGE).length} personnes dont on connaît les deux dates.`,
+  () => `<div class="grille g4" style="margin-bottom:28px">
+      <div class="bloc chiffre"><h3>Ancêtres · hommes</h3><div class="v h">${fmt(moy(hA.map(i => AGE[i])))}<small>ans</small></div><div class="s">${hA.length} ancêtres · médiane ${fmt(med(hA.map(i => AGE[i])))}</div></div>
+      <div class="bloc chiffre"><h3>Ancêtres · femmes</h3><div class="v f">${fmt(moy(fA.map(i => AGE[i])))}<small>ans</small></div><div class="s">${fA.length} ancêtres · médiane ${fmt(med(fA.map(i => AGE[i])))}</div></div>
+      <div class="bloc chiffre"><h3>Tout l'arbre · hommes</h3><div class="v h">${fmt(moy(hommes.map(i => AGE[i])))}<small>ans</small></div><div class="s">${hommes.length} personnes, enfants compris</div></div>
+      <div class="bloc chiffre"><h3>Tout l'arbre · femmes</h3><div class="v f">${fmt(moy(femmes.map(i => AGE[i])))}<small>ans</small></div><div class="s">${femmes.length} personnes, enfants compris</div></div>
+    </div>
+    <div class="grille g2">
+      <div class="bloc"><h3>Âge au décès</h3><div class="pastilles" id="pyrM"><button class="pastille on" data-v="tous">Tout l'arbre</button><button class="pastille" data-v="anc">Ancêtres directs</button></div><div id="pyr">${pyramide(Object.keys(AGE))}</div></div>
+      <div class="bloc"><h3>Âge moyen au décès selon l'époque de naissance</h3><div class="pastilles" id="cohM"><button class="pastille on" data-v="0">Tous les décès</button><button class="pastille" data-v="1">Après 15 ans</button></div><div id="coh">${courbeCohortes(false)}</div>${legHF}
+      <div class="note">La taille des points suit le nombre de personnes. Le creux du XIXᵉ siècle vient des nombreux enfants morts jeunes retrouvés dans les fratries.</div></div>
+    </div>
+    <div class="grille g2" style="margin-top:26px">
+      <div class="bloc"><h3>Doyennes et doyens</h3><ul class="liste">${doyens.slice(0, 8).map(i => `<li><b>${Math.floor(AGE[i])}</b>${lien(i)}<span class="r">${vieTxt(i)}${ANC.has(i) ? " · ancêtre" : ""}</span></li>`).join("")}</ul></div>
+      <div class="bloc"><h3>Les unions les plus longues</h3><ul class="liste">${unions.sort((a, b) => b.e - a.e).slice(0, 8).map(u => `<li><b>${Math.floor(u.e)}</b><span>${lien(u.f.husb)} &amp; ${lien(u.f.wife)}</span><span class="r">ans</span></li>`).join("")}</ul></div>
+    </div>`,
+  el => {
+    el.querySelectorAll("#pyrM .pastille").forEach(b => b.onclick = () => { el.querySelectorAll("#pyrM .pastille").forEach(x => x.classList.toggle("on", x === b)); el.querySelector("#pyr").innerHTML = pyramide(b.dataset.v === "anc" ? Object.keys(AGE).filter(i => ANC.has(i)) : Object.keys(AGE)); brancherBulles(el.querySelector("#pyr")) });
+    el.querySelectorAll("#cohM .pastille").forEach(b => b.onclick = () => { el.querySelectorAll("#cohM .pastille").forEach(x => x.classList.toggle("on", x === b)); el.querySelector("#coh").innerHTML = courbeCohortes(b.dataset.v === "1"); brancherBulles(el.querySelector("#coh")) });
+  });
+
+const plusJeunes = s => ageMarL.filter(x => x.s === s).sort((a, b) => a.a - b.a);
+section("mariage", "Se marier",
+  `On se marie en moyenne à <b>${fmt(moy(ageMar.M))} ans</b> pour les hommes et <b>${fmt(moy(ageMar.F))} ans</b> pour les femmes. Le mari a ${fmt(moy(ecarts))} ans de plus que sa femme en moyenne, mais l'épouse est la plus âgée dans ${ecarts.filter(e => e < 0).length} couples sur ${ecarts.length}.`,
+  () => `<div class="grille g2">
+      <div class="bloc"><h3>Âge au mariage</h3>${histoHF(ageMar.M, ageMar.F, {de:14, a:62, pas:3})}${legHF}</div>
+      <div class="bloc"><h3>Écart d'âge entre mari et femme</h3>${colonnes((() => { const b = []; for(let d = -12; d < 22; d += 3) b.push({lab:d === 0 ? "0" : (d > 0 ? "+" : "") + d, v:ecarts.filter(e => e >= d && e < d + 3).length, c:d < 0 ? "var(--femme)" : "var(--homme)", b:esc(`<b>${d < 0 ? "Femme plus âgée" : "Mari plus âgé"}</b>de ${Math.abs(d)} à ${Math.abs(d + 3)} ans`)}); return b })(), {pasLab:2})}
+        <div class="note">En terre cuite, les couples où la femme est la plus âgée.</div></div>
+    </div>
+    <div class="grille g3" style="margin-top:26px">
+      <div class="bloc"><h3>Les mois des mariages</h3>${colonnes(moisMar.map((v, i) => ({lab:MOIS[i][0].toUpperCase(), v, c:[2, 11].includes(i) ? "var(--trait)" : "var(--or)", b:esc(`<b>${MOIS[i]}</b>${v} mariage(s)`)})), {w:320, h:120})}
+        <div class="note">Mars (Carême) et décembre (Avent) étaient évités par l'Église ; février et novembre, après les travaux des champs, sont les mois favoris.</div></div>
+      <div class="bloc"><h3>Plus jeunes mariés</h3><ul class="liste">${[...plusJeunes("F").slice(0, 3), ...plusJeunes("M").slice(0, 2)].map(x => `<li><b>${Math.floor(x.a)}</b>${lien(x.id)}<span class="r">${x.s === "F" ? "mariée" : "marié"}</span></li>`).join("")}</ul></div>
+      <div class="bloc"><h3>Avant ou juste après le mariage</h3>
+        <div class="duo"><div class="chiffre"><div class="v">${avant.length}</div><div class="s">couples dont le premier enfant connu naît avant les noces (souvent légitimé au mariage)</div></div>
+        <div class="chiffre"><div class="v">${concus.length}</div><div class="s">premiers enfants nés moins de 8 mois après le mariage</div></div></div>
+        <div class="note">${remaries.length} personnes se sont mariées plusieurs fois, souvent après un veuvage : ${remaries.slice(0, 5).map(i => lien(i)).join(", ")}${remaries.length > 5 ? "…" : ""}</div></div>
+    </div>`);
+
+section("naissances", "Avoir des enfants",
+  `Une femme de l'arbre a son premier enfant à <b>${fmt(moy(ageEnf1.F))} ans</b> en moyenne, un homme devient père à <b>${fmt(moy(ageEnf1.M))} ans</b>. Dans une fratrie, une naissance suit la précédente après <b>${fmt(med(interv) / 12)} ans</b> (médiane).`,
+  () => `<div class="grille g2">
+      <div class="bloc"><h3>Âge au premier enfant</h3>${histoHF(ageEnf1.M, ageEnf1.F, {de:15, a:51, pas:3})}${legHF}</div>
+      <div class="bloc"><h3>Intervalle entre deux naissances</h3>${colonnes((() => { const b = []; for(let m = 9; m < 81; m += 6) b.push({lab:m < 12 ? "9 m" : (m / 12).toLocaleString("fr-FR", {maximumFractionDigits:1}) + " a", v:interv.filter(x => x >= m && x < m + 6).length, b:esc(`<b>${m} à ${m + 5} mois</b>`)}); return b })(), {pasLab:2})}
+        <div class="note">L'allaitement espaçait les naissances d'environ deux ans ; les intervalles courts suivent souvent la mort d'un nourrisson.</div></div>
+    </div>
+    <div class="grille g3" style="margin-top:26px">
+      <div class="bloc"><h3>Enfants connus par couple</h3>${colonnes((() => { const b = []; for(let n = 1; n <= 12; n++) b.push({lab:String(n), v:nbEnf.filter(x => x.n === n).length}); return b })(), {w:320, h:120})}
+        <div class="note">Nombre d'enfants connus, pas forcément tous ceux du couple : beaucoup de fratries restent à compléter.</div></div>
+      <div class="bloc"><h3>Les plus grandes fratries</h3><ul class="liste">${nbEnf.sort((a, b) => b.n - a.n).slice(0, 7).map(x => `<li><b>${x.n}</b><span>${lien(x.f.husb || x.f.wife)}${x.f.husb && x.f.wife ? " &amp; " + lien(x.f.wife) : ""}</span></li>`).join("")}</ul></div>
+      <div class="bloc"><h3>Jumeaux et dernières naissances</h3>
+        <ul class="liste">${jumeaux.length ? jumeaux.map(([a, b]) => `<li><b>×2</b><span>${lien(a)} et ${lien(b, P[b].given)}</span><span class="r">${NA[a].an}</span></li>`).join("") : `<li class="vide">Aucune naissance gémellaire connue</li>`}</ul>
+        <div class="note">Mère la plus âgée à une naissance : ${(() => { const x = ageEnfDer.sort((a, b) => b.a - a.a)[0]; return x ? `${lien(x.id)}, ${Math.floor(x.a)} ans` : "—" })()}.</div></div>
+    </div>`);
+
+section("saisons", "Les saisons de la vie",
+  `Les naissances culminent en <b>${MOISL[moisN.indexOf(Math.max(...moisN))]}</b>, ce qui place les conceptions vers ${MOISL[moisC.indexOf(Math.max(...moisC))]}. Les décès se concentrent à la fin de l'hiver et au printemps.`,
+  () => `<div class="grille g3">
+      <div class="bloc"><h3>Naissances</h3>${colonnes(moisN.map((v, i) => ({lab:MOIS[i][0].toUpperCase(), v, c:"var(--c2)", b:esc(`<b>${MOIS[i]}</b>${v} naissance(s)`)})), {w:320, h:110})}</div>
+      <div class="bloc"><h3>Conceptions (neuf mois avant)</h3>${colonnes(moisC.map((v, i) => ({lab:MOIS[i][0].toUpperCase(), v, c:"var(--or)", b:esc(`<b>${MOIS[i]}</b>${v} conception(s) estimée(s)`)})), {w:320, h:110})}</div>
+      <div class="bloc"><h3>Décès</h3>${colonnes(moisD.map((v, i) => ({lab:MOIS[i][0].toUpperCase(), v, c:"var(--encre2)", b:esc(`<b>${MOIS[i]}</b>${v} décès`)})), {w:320, h:110})}</div>
+    </div>`);
+
+section("enfance", "Grandir",
+  `Au moins <b>${enfantsMorts.length} enfants</b> de l'arbre sont morts avant 5 ans, dont ${morts1} avant leur premier anniversaire. C'est un minimum : on ne connaît le décès que d'une partie des enfants.`,
+  () => `<div class="grille g2">
+      <div class="bloc"><h3>Enfants morts avant 5 ans, dans les fratries connues</h3>${barresH(Object.entries(mortParSiecle).sort().map(([s, v]) => ({lab:`${s}ᵉ siècle`.replace(/^(\d+)/, x => +x + 1), v:Math.round(100 * v.m / v.n), t:`${Math.round(100 * v.m / v.n)} %  (${v.m}/${v.n})`, c:"var(--c4)"})), {max:60, labW:110})}
+        <div class="note">Sur les familles d'au moins trois enfants connus, part des enfants dont on sait qu'ils sont morts avant 5 ans.</div></div>
+      <div class="bloc"><h3>Les enfants partis tôt</h3><div class="nuage" style="font-size:14px">${enfantsMorts.map(i => `<a href="arbre.html#${i}" data-b="${bulleP(i)}" style="font-family:var(--sans);font-weight:400;font-size:13.5px">${esc(P[i].given)} ${esc(P[i].surname)} <span style="color:var(--encre2)">${NA[i].an}</span></a>`).join("")}</div></div>
+    </div>`);
+
+const pH = comptePrenoms("M"), pF = comptePrenoms("F");
+section("prenoms", "Les prénoms",
+  `<b>${pF[0]?.[0]}</b> est de loin le premier prénom des filles (${pF[0]?.[1]} fois), <b>${pH[0]?.[0]}</b> celui des garçons. ${transmN ? `${Math.round(100 * transm / transmN)} % des enfants portent un prénom de leur père ou de leur mère (hors Marie et Joseph).` : ""}`,
+  () => `<div class="grille g2">
+      <div class="bloc"><h3>Filles</h3>${barresH(pF.slice(0, 12).map(([n, v]) => ({lab:n, v, c:"var(--femme)"})), {labW:110})}</div>
+      <div class="bloc"><h3>Garçons</h3>${barresH(pH.slice(0, 12).map(([n, v]) => ({lab:n, v, c:"var(--homme)"})), {labW:110})}</div>
+    </div>
+    <div class="grille g2" style="margin-top:26px">
+      <div class="bloc"><h3>Les prénoms en vogue, siècle par siècle</h3><ul class="liste">${Object.keys(prenomsSiecle).sort().map(s => { const top = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(", "); return `<li><b style="min-width:60px">${s}ᵉ</b><span><span class="f">${esc(top(prenomsSiecle[s].F))}</span><br><span class="h">${esc(top(prenomsSiecle[s].M))}</span></span></li>` }).join("")}</ul></div>
+      <div class="bloc"><h3>La mode des prénoms composés</h3>${barresH(Object.entries(composes).filter(([s, v]) => v.n >= 5).sort().map(([s, v]) => ({lab:`nés ${s}–${+s + 49}`, v:Math.round(100 * v.c / v.n), t:Math.round(100 * v.c / v.n) + " %"})), {max:100, labW:120})}
+        <div class="note">Part des personnes portant au moins deux prénoms (Jean-Baptiste, Marie Catherine…).</div></div>
+    </div>`);
+
+const topMetiers = Object.entries(metiers).sort((a, b) => b[1] - a[1]);
+section("metiers", "Les métiers",
+  `${topMetiers.length} métiers différents apparaissent dans les actes. Les plus fréquents sont <b>${topMetiers.slice(0, 3).map(x => x[0]).join("</b>, <b>")}</b>.`,
+  () => `<div class="grille g2">
+      <div class="bloc"><h3>Métiers les plus cités</h3>${barresH(topMetiers.slice(0, 16).map(([m, v]) => ({lab:m, v, c:coulCat(CATS.indexOf(metierCat(m)))})), {labW:160})}</div>
+      <div class="bloc"><h3>Familles de métiers selon l'époque de naissance</h3>${(() => {
+        const ks = Object.keys(catSiecle).map(Number).sort((a, b) => a - b).filter(k => Object.values(catSiecle[k]).reduce((s, x) => s + x, 0) >= 4);
+        const W = 440, lh = 26;
+        return `<svg viewBox="0 0 ${W} ${ks.length * lh}" width="100%" style="max-width:${W}px">${ks.map((k, j) => { const tot = Object.values(catSiecle[k]).reduce((s, x) => s + x, 0); let x = 90;
+          return `<text x="82" y="${j * lh + 16}" text-anchor="end" style="fill:var(--encre)">${k}–${k + 49}</text>` + CATS.map((c, i) => { const v = catSiecle[k][c] || 0, w = (W - 95) * v / tot; const r = v ? `<rect x="${x}" y="${j * lh + 4}" width="${w}" height="${lh - 9}" fill="${coulCat(i)}" data-b="${esc(`<b>${c}</b>${v} mention(s) · ${Math.round(100 * v / tot)} %`)}"/>` : ""; x += w; return r }).join("") }).join("")}</svg>`;
+      })()}<div class="legende" style="flex-direction:row;flex-wrap:wrap;gap:6px 14px;margin-top:10px">${CATS.map((c, i) => `<div><i style="background:${coulCat(i)}"></i>${c}</div>`).join("")}</div></div>
+    </div>`);
+
+const mobMoy = (() => { const c = {}; mob.forEach(m => { if(!m.an) return; const k = Math.floor(m.an / 50) * 50; (c[k] ||= []).push(m.d) }); return Object.entries(c).sort().filter(([k, v]) => v.length >= 3) })();
+section("lieux", "D'où l'on vient",
+  `${mob.length ? `<b>${Math.round(100 * mob.filter(m => m.d < 1).length / mob.length)} %</b> des ancêtres sont nés dans la même commune que leur père ou leur mère ; quand on bouge, c'est en moyenne de <b>${fmt(moy(mob.filter(m => m.d >= 1).map(m => m.d)), 0)} km</b>.` : ""} ${endog.length ? `Dans ${Math.round(100 * endogMeme.length / endog.length)} % des couples, mari et femme sont nés dans le même village.` : ""}`,
+  () => `<div class="grille g2">
+      <div class="bloc"><h3>Lieux de naissance des ancêtres</h3>${constellation()}<div class="note">Taille du point : nombre d'ancêtres nés dans la commune ; couleur : lignée. <a href="carte.html">Voir la carte complète</a>.</div></div>
+      <div class="bloc"><h3>Communes les plus représentées</h3>${barresH(Object.entries(lieuxAnc).sort((a, b) => b[1].length - a[1].length).slice(0, 12).map(([l, ids]) => ({lab:l, v:ids.length, c:`var(--${P[ids[0]].lig || "autre"})`})), {labW:150})}</div>
+    </div>
+    <div class="grille g2" style="margin-top:26px">
+      <div class="bloc"><h3>Distance entre le lieu de naissance d'un ancêtre et celui de ses parents</h3>${colonnes([[0, 1, "même commune"], [1, 5, "< 5 km"], [5, 15, "5–15"], [15, 30, "15–30"], [30, 60, "30–60"], [60, 9999, "> 60 km"]].map(([a, b, t]) => ({lab:t, v:mob.filter(m => m.d >= a && m.d < b).length})), {w:440, h:120})}</div>
+      <div class="bloc"><h3>Distance moyenne selon l'époque</h3>${barresH(mobMoy.map(([k, v]) => ({lab:`nés ${k}–${+k + 49}`, v:Math.round(moy(v)), t:fmt(moy(v), 1) + " km"})), {labW:120})}
+        <div class="note">Plus loin : ${mob.sort((a, b) => b.d - a.d).slice(0, 3).map(m => `${lien(m.id)} (${Math.round(m.d)} km de ${esc(NA[m.par].lieu)})`).join(" ; ")}.</div></div>
+    </div>`);
+
+section("noms", "Les noms de famille",
+  `${Object.keys(patros).length} patronymes se croisent chez les ancêtres directs. La taille de chaque nom suit le nombre d'ancêtres qui le portent ; sa couleur, la lignée.`,
+  () => `<div class="nuage">${Object.entries(patros).sort((a, b) => a[0].localeCompare(b[0])).map(([s, ids]) => `<a href="arbre.html#${ids.sort((a, b) => ORD[a] - ORD[b])[0]}" style="font-size:${14 + 7 * Math.sqrt(ids.length)}px;color:var(--${P[ids[0]].lig || "autre"})" data-b="${esc(`<b>${esc(s)}</b>${ids.length} ancêtre(s) : ${ids.slice(0, 4).map(i => esc(P[i].given)).join(", ")}${ids.length > 4 ? "…" : ""}`)}">${esc(s)}</a>`).join("")}</div>`);
+
+section("sources", "Les archives",
+  `${Math.round(100 * Object.keys(P).filter(i => sources(i)).length / Object.keys(P).length)} % des personnes ont au moins une source citée. ${Object.keys(P).filter(i => !NA[i]?.an).length} personnes n'ont pas encore d'année de naissance.`,
+  () => `<div class="grille g2">
+      <div class="bloc"><h3>Actes numérisés par génération d'ancêtres</h3>${barresH((() => { const c = {}; for(const i of ANC){ const g = GEN[i]; c[g] = (c[g] || 0) + docsDe(i) } return Object.entries(c).sort((a, b) => a[0] - b[0]).map(([g, v]) => ({lab:"G" + g, v})) })(), {labW:50})}</div>
+      <div class="bloc"><h3>Les plus documentés</h3><ul class="liste">${plusDoc.slice(0, 9).map(([i, n]) => `<li><b>${n}</b>${lien(i)}<span class="r">${vieTxt(i)}</span></li>`).join("")}</ul></div>
+    </div>`);
+
+/* ---------------- montage ---------------- */
+const main = document.getElementById("main"), nav = document.getElementById("nav");
+let n = 0;
+for(const s of SECTIONS){
+  const el = document.createElement(s.titre ? "section" : "div"); el.id = s.id;
+  el.innerHTML = s.titre ? `<div class="tete"><div class="num">${String(++n).padStart(2, "0")}</div><div><h2>${s.titre}</h2><p class="lede">${s.lede}</p></div></div><div class="corps">${s.corps()}</div>` : s.corps();
+  if(s.id === "frise") el.querySelector(".corps").style.marginLeft = "0";
+  if(s.id === "eventail") el.querySelector(".corps").style.marginLeft = "0";
+  main.appendChild(el); s.apres?.(el);
+  if(s.titre) nav.insertAdjacentHTML("beforeend", `<a href="#${s.id}">${s.titre}</a>`);
+}
+brancherBulles(main);
+const obs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) nav.querySelectorAll("a").forEach(a => a.classList.toggle("ici", a.getAttribute("href") === "#" + e.target.id)) }), {rootMargin:"-40% 0px -55% 0px"});
+main.querySelectorAll("section").forEach(s => obs.observe(s));
+const bTh = document.getElementById("bTheme");
+function theme(t){ document.documentElement.dataset.theme = t; localStorage.setItem('theme', t) }
+theme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+bTh.onclick = () => theme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+</script>
+</body>
+</html>

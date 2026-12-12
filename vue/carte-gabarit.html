@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte des migrations — arbre généalogique</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papier:#f4eee2; --papier2:#ebe3d3; --carte:#fffdf8; --encre:#2b2520; --encre2:#6b6259; --trait:#d6cbb8;
+  --souche:#a8822e;  /* couleurs des quartiers : config.json */
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Source Sans 3",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--papier);color:var(--encre);font-family:var(--sans)}
+#app{display:grid;grid-template-columns:340px 1fr;grid-template-rows:auto 1fr auto;height:100%}
+header{grid-column:1/3;display:flex;align-items:baseline;gap:18px;padding:12px 20px;border-bottom:1px solid var(--trait)}
+header h1{font-family:var(--serif);font-weight:600;font-size:26px;margin:0}
+header .st{color:var(--encre2);font-size:14px}
+header a{margin-left:auto;color:var(--encre2);font-size:14px}
+aside{grid-row:2/4;border-right:1px solid var(--trait);overflow:auto;padding:14px 16px;background:var(--papier)}
+#map{grid-column:2;grid-row:2;background:#e9e4da}
+footer{grid-column:2;grid-row:3;border-top:1px solid var(--trait);padding:10px 18px;background:var(--carte);display:flex;align-items:center;gap:14px}
+button{font:inherit;border:1px solid var(--trait);background:var(--papier);color:var(--encre);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--encre2)}
+#jouer{width:44px;font-size:16px}
+#curseur{flex:1;accent-color:var(--souche)}
+#etiq{min-width:250px;font-family:var(--serif);font-size:20px;font-weight:600}
+#etiq small{display:block;font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--encre2)}
+.leg{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.leg label{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.leg i{width:12px;height:12px;border-radius:50%;display:inline-block}
+h2{font-family:var(--serif);font-size:20px;margin:6px 0 8px;font-weight:600}
+.p{border-left:4px solid var(--c);background:var(--carte);border-radius:6px;padding:6px 10px;margin:6px 0;cursor:pointer;font-size:13.5px;border:1px solid var(--trait);border-left-width:4px;border-left-color:var(--c)}
+.p:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.p b{font-family:var(--serif);font-size:16px}
+.p .l{color:var(--encre2);font-size:12.5px}
+.p.sans{opacity:.55;cursor:default}
+.aide{font-size:12.5px;color:var(--encre2);line-height:1.45;margin-top:14px}
+.leaflet-popup-content{font-family:var(--sans);font-size:13px}
+.leaflet-popup-content h3{font-family:var(--serif);font-size:18px;margin:0 0 6px}
+.leaflet-popup-content ul{margin:0;padding-left:16px}
+.fleche{stroke-dasharray:6 6;animation:file 1.2s linear infinite}
+@keyframes file{to{stroke-dashoffset:-24}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>Carte des migrations</h1><span class="st" id="stats"></span><a href="arbre.html">← retour à l'arbre</a></header>
+  <aside>
+    <div class="leg" id="leg"></div>
+    <h2 id="titreGen"></h2>
+    <div id="liste"></div>
+    <p class="aide">Chaque cercle est une commune ; sa taille dépend du nombre d'ancêtres qui y sont nés (ou, à défaut, mariés ou décédés). Les flèches pointillées vont du lieu des parents vers le lieu de naissance de l'enfant. Les générations plus anciennes restent visibles en transparence.</p>
+  </aside>
+  <div id="map"></div>
+  <footer>
+    <button id="jouer" title="Lecture">▶</button>
+    <input type="range" id="curseur" min="0" max="1" step="1" value="0">
+    <div id="etiq"></div>
+  </footer>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const D = /*__DONNEES__*/null;
+// Couleurs des quartiers (config.json) : variables CSS --<clé>
+const CFG = D.config || {};
+(function(){
+  const st = document.createElement("style");
+  st.textContent = `:root{${(CFG.quartiers || []).map(x => `--${x.cle}:${x.couleur}`).join(";")}}`;
+  document.head.appendChild(st);
+})();
+const css = n => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim() || "#888";
+const A = D.A;
+const gmax = Math.max(...A.map(a => a.g));
+// étapes : de la génération la plus ancienne (gmax) à la racine (1)
+const etapes = []; for (let g = gmax; g >= 1; g--) etapes.push(g);
+const actifs = new Set(Object.keys(D.noms));
+const parSosa = {}; A.forEach(a => parSosa[a.sosa] = a);
+
+const map = L.map("map", {zoomSnap: .25}).setView([46.6, 2.4], 6);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+  attribution: "Fond &copy; Esri, HERE, Garmin, &copy; OpenStreetMap",
+  maxZoom: 16
+}).addTo(map);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 16, pane: "shadowPane"
+}).addTo(map);
+const couche = L.layerGroup().addTo(map);
+
+const places = A.filter(a => a.xy);
+document.getElementById("stats").textContent =
+  `${A.length} ancêtres directs · ${places.length} placés · ${gmax} générations`;
+
+// légende
+const leg = document.getElementById("leg");
+Object.entries(D.noms).forEach(([k, nom]) => {
+  if (!A.some(a => a.lig === k)) return;
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" checked><i style="background:${css(k)}"></i>${nom}`;
+  l.querySelector("input").onchange = e => { e.target.checked ? actifs.add(k) : actifs.delete(k); dessiner(); };
+  leg.appendChild(l);
+});
+
+function annees(gens) {
+  const an = A.filter(a => gens.includes(a.g) && a.an).map(a => a.an);
+  return an.length ? [Math.min(...an), Math.max(...an)] : null;
+}
+const evtxt = {n: "née", m: "mariage", d: "décès"};
+function fmt(a) {
+  const e = a.ev, t = [];
+  if (e.n) t.push(`° ${e.n.date || "?"}${e.n.lieu ? " à " + e.n.lieu : ""}`);
+  if (e.m) t.push(`x ${e.m.date || "?"}${e.m.lieu ? " à " + e.m.lieu : ""}`);
+  if (e.d) t.push(`† ${e.d.date || "?"}${e.d.lieu ? " à " + e.d.lieu : ""}`);
+  return t.join("<br>");
+}
+
+let etape = 0;
+function dessiner() {
+  couche.clearLayers();
+  const g = etapes[etape];
+  const vis = A.filter(a => a.g >= g && actifs.has(a.lig));
+  // regroupement par lieu
+  const lieux = {};
+  vis.filter(a => a.xy).forEach(a => {
+    const k = a.xy.join(",");
+    (lieux[k] = lieux[k] || {xy: a.xy, gens: []}).gens.push(a);
+  });
+  Object.values(lieux).forEach(L0 => {
+    const courant = L0.gens.filter(a => a.g === g);
+    const dom = {}; L0.gens.forEach(a => dom[a.lig] = (dom[a.lig] || 0) + 1);
+    const lg = Object.entries(dom).sort((x, y) => y[1] - x[1])[0][0];
+    const nomLieu = (L0.gens[0].ev[L0.gens[0].xyk] || {}).lieu || "";
+    const c = L.circleMarker([L0.xy[1], L0.xy[0]], {
+      radius: 5 + 3.2 * Math.sqrt(L0.gens.length),
+      color: courant.length ? "#2b2520" : css(lg), weight: courant.length ? 2 : 1,
+      fillColor: css(lg), fillOpacity: courant.length ? .85 : .35, opacity: courant.length ? 1 : .6
+    }).addTo(couche);
+    const li = L0.gens.sort((x, y) => (x.an || 0) - (y.an || 0))
+      .map(a => `<li><b style="color:${css(a.lig)}">${a.nom}</b> <small>(gén. ${a.g}, Sosa ${a.sosa})</small><br>${fmt(a)}</li>`).join("");
+    c.bindPopup(`<h3>${nomLieu}</h3><ul>${li}</ul>`, {maxWidth: 340, maxHeight: 320});
+    c.bindTooltip(`${nomLieu} · ${L0.gens.length}`, {direction: "top"});
+  });
+  // flèches parents -> enfant pour les enfants de la génération courante et des suivantes déjà affichées
+  A.filter(a => a.g >= g + 1 && actifs.has(a.lig) && a.xy).forEach(par => {
+    const enf = parSosa[Math.floor(par.sosa / 2)];
+    if (!enf || !enf.xy || enf.g < g) return;
+    if (par.xy[0] === enf.xy[0] && par.xy[1] === enf.xy[1]) return;
+    const recent = enf.g === g;
+    L.polyline([[par.xy[1], par.xy[0]], [enf.xy[1], enf.xy[0]]], {
+      color: css(par.lig), weight: recent ? 3 : 1.5, opacity: recent ? .95 : .35,
+      className: recent ? "fleche" : ""
+    }).addTo(couche).bindTooltip(`${par.nom} → ${enf.nom}`);
+  });
+  // panneau
+  const r = annees([g]);
+  document.getElementById("etiq").innerHTML =
+    `Génération ${g}${g === 1 ? " (vous)" : ""}<small>${r ? (r[0] === r[1] ? `vers ${r[0]}` : `naissances ${r[0]} – ${r[1]}`) : "années inconnues"} · ${A.filter(a => a.g === g).length} personne(s)</small>`;
+  document.getElementById("titreGen").textContent = `Génération ${g}`;
+  const liste = document.getElementById("liste");
+  liste.innerHTML = "";
+  A.filter(a => a.g === g && actifs.has(a.lig)).sort((x, y) => x.sosa - y.sosa).forEach(a => {
+    const d = document.createElement("div");
+    d.className = "p" + (a.xy ? "" : " sans");
+    d.style.setProperty("--c", css(a.lig));
+    d.innerHTML = `<b>${a.nom}</b> <span class="l">· Sosa ${a.sosa}</span><div class="l">${fmt(a) || "lieux inconnus"}</div>`;
+    if (a.xy) d.onclick = () => map.flyTo([a.xy[1], a.xy[0]], 11);
+    liste.appendChild(d);
+  });
+  document.getElementById("curseur").value = etape;
+}
+
+const cur = document.getElementById("curseur");
+cur.max = etapes.length - 1;
+cur.oninput = () => { etape = +cur.value; dessiner(); };
+let minuterie = null;
+document.getElementById("jouer").onclick = () => {
+  const b = document.getElementById("jouer");
+  if (minuterie) { clearInterval(minuterie); minuterie = null; b.textContent = "▶"; return; }
+  if (etape >= etapes.length - 1) etape = 0;
+  b.textContent = "❚❚";
+  dessiner();
+  minuterie = setInterval(() => {
+    if (etape >= etapes.length - 1) { clearInterval(minuterie); minuterie = null; b.textContent = "▶"; return; }
+    etape++; dessiner();
+  }, 1800);
+};
+// cadrage sur l'ensemble des lieux
+// cadrage sur le noyau des lieux (on écarte les lieux isolés à plus de 120 km de la médiane)
+if (places.length) {
+  const med = i => places.map(a => a.xy[i]).sort((x, y) => x - y)[Math.floor(places.length / 2)];
+  const mx = med(0), my = med(1);
+  const noyau = places.filter(a => Math.hypot((a.xy[0] - mx) * 0.64, a.xy[1] - my) < 1.1);
+  map.fitBounds((noyau.length ? noyau : places).map(a => [a.xy[1], a.xy[0]]), {padding: [30, 30], maxZoom: 11});
+}
+dessiner();
+</script>
+</body>
+</html>
