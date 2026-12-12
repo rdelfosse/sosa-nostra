@@ -22,7 +22,7 @@ sosa-nostra/
 
 ## Démarrage rapide
 
-Prérequis : **Python 3.8 ou plus récent**, bibliothèque standard seulement (aucun `pip install`). Le géocodage de la carte interroge `geo.api.gouv.fr` (réseau nécessaire pour les nouvelles communes ; hors ligne, seul le cache est utilisé). Les pages HTML chargent des polices Google Fonts et, pour la carte, Leaflet et des fonds de carte en ligne.
+Prérequis : **Python 3.8 ou plus récent**, bibliothèque standard seulement (aucun `pip install`). Le géocodage de la carte interroge `geo.api.gouv.fr` (réseau nécessaire pour les nouvelles communes ; hors ligne, seul le cache est utilisé). Les pages HTML chargent des polices Google Fonts et, pour la carte, Leaflet et des fonds de carte en ligne. Attention : les noms de lieux de votre arbre sont envoyés à `geo.api.gouv.fr` pour être placés sur la carte, y compris ceux d'un fichier GEDCOM reçu d'un tiers.
 
 ### Essayer avec l'arbre d'exemple
 
