@@ -4,7 +4,7 @@
 
 ![An old burgundy leather-bound register lying open on a black stone plinth, with a tree of glowing filaments rising from its pages](docs/couverture.png)
 
-Tools and a method to rebuild your family tree with an AI coding agent (Claude Code). The agent looks up records in online archives, saves them, keeps a log of sources and updates a GEDCOM file. Python scripts then turn that file into an interactive tree, a statistical family almanac and a migration map.
+Tools and a method to rebuild your family tree with an AI coding agent (Claude Code or Codex). The agent looks up records in online archives, saves them, keeps a log of sources and updates a GEDCOM file. Python scripts then turn that file into an interactive tree, a statistical family almanac and a migration map.
 
 One rule shapes everything else: **no fact without a record**. Anything that comes from an online tree or from family memory is a lead, flagged as such until an original record confirms it.
 
@@ -23,7 +23,9 @@ sosa-nostra/
 ├── vue/                    HTML templates (tree, almanac, map)
 ├── exemple/                FICTITIOUS demo tree (33 people, 6 generations)
 ├── .claude/skills/         the method, as Claude Code skills
-└── CLAUDE.md               general rules for the agent
+├── .agents/skills/         the same skills, for Codex
+├── CLAUDE.md               general rules for the agent (Claude Code)
+└── AGENTS.md               the same rules, for Codex
 ```
 
 ## Quick start
@@ -68,6 +70,8 @@ Optional files, read if present in the tree folder: `lieux.json` (texts and pict
 ## The skills
 
 In Claude Code, opened at the root of the repository, the skills trigger on their own from your request ("find the marriage record of…") or by name (`/chercher-acte`).
+
+With Codex, OpenAI's coding agent, available with a ChatGPT account, it works the same way: open the repository folder in Codex and make your request. Codex reads the rules in `AGENTS.md` and the skills in `.agents/skills/`, copies of `CLAUDE.md` and `.claude/skills/`: any change must be made in both.
 
 | Skill | Purpose |
 |---|---|

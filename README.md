@@ -4,7 +4,7 @@
 
 ![Un vieux registre relié de cuir bordeaux, ouvert sur un socle de pierre noire, d'où s'élève un arbre de filaments lumineux](docs/couverture.png)
 
-Outillage et méthode pour reconstruire son arbre généalogique avec un agent IA de programmation (Claude Code) : l'agent cherche les actes dans les archives en ligne, les archive, tient le journal des sources et met à jour un fichier GEDCOM ; des scripts Python en tirent un arbre interactif, un almanach statistique et une carte des migrations.
+Outillage et méthode pour reconstruire son arbre généalogique avec un agent IA de programmation (Claude Code ou Codex) : l'agent cherche les actes dans les archives en ligne, les archive, tient le journal des sources et met à jour un fichier GEDCOM ; des scripts Python en tirent un arbre interactif, un almanach statistique et une carte des migrations.
 
 Une seule règle, qui structure tout le reste : **pas de fait sans acte**. Ce qui vient d'un arbre en ligne ou d'un souvenir est une piste, marquée comme telle jusqu'à ce qu'un acte original la confirme.
 
@@ -21,7 +21,9 @@ sosa-nostra/
 ├── vue/                    gabarits HTML (arbre, almanach, carte)
 ├── exemple/                arbre FICTIF de démonstration (33 personnes, 6 générations)
 ├── .claude/skills/         la méthode, en skills pour Claude Code
-└── CLAUDE.md               règles générales pour l'agent
+├── .agents/skills/         les mêmes skills, pour Codex
+├── CLAUDE.md               règles générales pour l'agent (Claude Code)
+└── AGENTS.md               les mêmes règles, pour Codex
 ```
 
 ## Démarrage rapide
@@ -66,6 +68,8 @@ Fichiers facultatifs, lus s'ils existent dans le dossier de l'arbre : `lieux.jso
 ## Les skills
 
 Dans Claude Code, ouvert à la racine du dépôt, les skills se déclenchent d'eux-mêmes selon la demande (« cherche l'acte de mariage de… ») ou s'appellent par leur nom (`/chercher-acte`).
+
+Avec Codex, l'agent de programmation d'OpenAI, accessible avec un compte ChatGPT, c'est la même chose : ouvrir le dossier du dépôt dans Codex et formuler la demande. Codex lit les règles dans `AGENTS.md` et les skills dans `.agents/skills/`, copies de `CLAUDE.md` et de `.claude/skills/` : toute modification se reporte dans les deux.
 
 | Skill | Rôle |
 |---|---|
