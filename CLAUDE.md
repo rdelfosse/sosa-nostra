@@ -2,6 +2,8 @@
 
 Ce dépôt sert à reconstruire un arbre généalogique à partir des actes originaux. Les skills de `.claude/skills/` décrivent chaque tâche ; ces règles valent pour toutes.
 
+`AGENTS.md` reprend ces consignes pour Codex et les autres agents : toute modification se reporte dans les deux.
+
 1. **Pas de fait sans acte.** Une date, un lieu ou une filiation n'entre dans `arbre.ged` comme fait que si un acte a été lu. Une information venue d'un arbre en ligne porte la note `En attente de vérification (Geneanet)` avec l'URL exacte de la fiche.
 2. **Chaque acte lu est archivé** dans `documents/` (`AAAA-MM-JJ_type_NOM-Prenom_Commune.png`) et lié dans `arbre.ged` (`SOUR` avec `PAGE` = acte et vue, `OBJE`/`FILE`).
 3. **Chaque page consultée est notée dans `SOURCES.md`**, recherches négatives comprises, avec cote, vue et lien direct.
